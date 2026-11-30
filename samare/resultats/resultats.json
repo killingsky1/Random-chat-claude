@@ -1,0 +1,700 @@
+{
+ "aire_aile_m2": 0.014844049103287928,
+ "energie_batterie_J": 3488.4,
+ "masse_sans_solaire_g": 30.02990967476089,
+ "budget": [
+  [
+   "Batterie 1S 300 mAh",
+   8.4,
+   "SOURCE"
+  ],
+  [
+   "2 moteurs 0802",
+   3.8,
+   "SOURCE"
+  ],
+  [
+   "2 hélices 31 mm",
+   0.6,
+   "HYP"
+  ],
+  [
+   "2 contrôleurs moteur",
+   2.0,
+   "HYP"
+  ],
+  [
+   "Carte ESP32-C3",
+   2.5,
+   "HYP"
+  ],
+  [
+   "Gyroscope + boussole",
+   0.5,
+   "HYP"
+  ],
+  [
+   "Radio UWB DWM3000",
+   2.0,
+   "SOURCE"
+  ],
+  [
+   "2 capteurs distance",
+   1.0,
+   "SOURCE"
+  ],
+  [
+   "3 ocelles",
+   0.2,
+   "HYP"
+  ],
+  [
+   "Fils, connecteurs",
+   2.0,
+   "HYP"
+  ],
+  [
+   "Nacelle imprimée 3D",
+   3.0,
+   "HYP"
+  ],
+  [
+   "Mécanisme mode graine",
+   1.0,
+   "HYP"
+  ],
+  [
+   "2 ailes (structure)",
+   2.23,
+   "CALCUL"
+  ],
+  [
+   "2 ptérostigmas",
+   0.8,
+   "CALCUL"
+  ]
+ ],
+ "calage": {
+  "optimiste": [
+   {
+    "theta": 0.0,
+    "P_elec": 1.7733547263367369,
+    "P_rotor": 0.4695185459931691,
+    "tours_s": 8.33208152256231,
+    "eta_helice": 0.7681784323366111,
+    "desc_ouvert": 1.322381908743892,
+    "desc_graine": 1.636525222901103
+   },
+   {
+    "theta": 1.0,
+    "P_elec": 1.6685431911926316,
+    "P_rotor": 0.41151129679205817,
+    "tours_s": 7.383443080661069,
+    "eta_helice": 0.7336615438023589,
+    "desc_ouvert": 1.346791606267014,
+    "desc_graine": 1.6749448705040522
+   },
+   {
+    "theta": 2.0,
+    "P_elec": 1.6171442870045394,
+    "P_rotor": 0.3752773471223238,
+    "tours_s": 6.667288819051881,
+    "eta_helice": 0.6998449668495368,
+    "desc_ouvert": 1.510733821981893,
+    "desc_graine": 2.1242140640806295
+   },
+   {
+    "theta": 3.0,
+    "P_elec": 1.5971266248323612,
+    "P_rotor": 0.3514172928764608,
+    "tours_s": 6.105979605700788,
+    "eta_helice": 0.6673061646563901,
+    "desc_ouvert": 1.5676261756628938,
+    "desc_graine": 2.249604108386953
+   },
+   {
+    "theta": 4.0,
+    "P_elec": 1.5973188981831152,
+    "P_rotor": 0.3351994109321088,
+    "tours_s": 5.653591546060241,
+    "eta_helice": 0.6363985048146193,
+    "desc_ouvert": 1.6281044192004692,
+    "desc_graine": 2.390250464504283
+   },
+   {
+    "theta": 5.0,
+    "P_elec": 1.6116958073726078,
+    "P_rotor": 0.32406556245534085,
+    "tours_s": 5.281307805945273,
+    "eta_helice": 0.6073033504050455,
+    "desc_ouvert": 1.7030512083347105,
+    "desc_graine": 2.5780190293152714
+   },
+   {
+    "theta": 6.0,
+    "P_elec": 1.6369942559705684,
+    "P_rotor": 0.31658408109047753,
+    "tours_s": 4.970275378147643,
+    "eta_helice": 0.5800822347826949,
+    "desc_ouvert": 1.8055591066000178,
+    "desc_graine": 2.984941412946747
+   },
+   {
+    "theta": 7.0,
+    "P_elec": 1.6716581131412993,
+    "P_rotor": 0.311971692189106,
+    "tours_s": 4.707837980479163,
+    "eta_helice": 0.5547190072805729,
+    "desc_ouvert": 1.995437631658686,
+    "desc_graine": null
+   },
+   {
+    "theta": 8.0,
+    "P_elec": 1.7153870820627881,
+    "P_rotor": 0.3098655268997603,
+    "tours_s": 4.485428497624459,
+    "eta_helice": 0.5311502734960099,
+    "desc_ouvert": null,
+    "desc_graine": null
+   },
+   {
+    "theta": 9.0,
+    "P_elec": 1.76899469445976,
+    "P_rotor": 0.3102146134091285,
+    "tours_s": 4.29731995872984,
+    "eta_helice": 0.5092853795401306,
+    "desc_ouvert": null,
+    "desc_graine": null
+   },
+   {
+    "theta": 10.0,
+    "P_elec": 1.8344257783007292,
+    "P_rotor": 0.31322773451300256,
+    "tours_s": 4.139808707861592,
+    "eta_helice": 0.4890176665100066,
+    "desc_ouvert": null,
+    "desc_graine": null
+   },
+   {
+    "theta": 11.0,
+    "P_elec": 1.9147987765907053,
+    "P_rotor": 0.31933379206553314,
+    "tours_s": 4.010549468204723,
+    "eta_helice": 0.47022851904990215,
+    "desc_ouvert": null,
+    "desc_graine": null
+   },
+   {
+    "theta": 12.0,
+    "P_elec": 2.0142578623010845,
+    "P_rotor": 0.32910493415047265,
+    "tours_s": 3.90781354801548,
+    "eta_helice": 0.45278634276876173,
+    "desc_ouvert": null,
+    "desc_graine": null
+   },
+   {
+    "theta": 13.0,
+    "P_elec": 2.137284789315487,
+    "P_rotor": 0.3430795030085179,
+    "tours_s": 3.8295163199853004,
+    "eta_helice": 0.43654529087752647,
+    "desc_ouvert": null,
+    "desc_graine": null
+   },
+   {
+    "theta": 14.0,
+    "P_elec": 2.2871441878974155,
+    "P_rotor": 0.3614483674837465,
+    "tours_s": 3.772131171783367,
+    "eta_helice": 0.4213523661701488,
+    "desc_ouvert": null,
+    "desc_graine": null
+   }
+  ],
+  "prudent": [
+   {
+    "theta": 0.0,
+    "P_elec": 6.585704244642552,
+    "P_rotor": 1.653036392553062,
+    "tours_s": 8.388020812496974,
+    "eta_helice": 0.5658878051542833,
+    "desc_ouvert": 1.6398640663581443,
+    "desc_graine": 2.350514903566705
+   },
+   {
+    "theta": 1.0,
+    "P_elec": 5.161214615578637,
+    "P_rotor": 1.23820879418636,
+    "tours_s": 7.434969044917773,
+    "eta_helice": 0.5534183399179718,
+    "desc_ouvert": 1.672393358790573,
+    "desc_graine": 2.4230478482334585
+   },
+   {
+    "theta": 2.0,
+    "P_elec": 4.308404173875016,
+    "P_rotor": 0.9873373311670642,
+    "tours_s": 6.717435291790116,
+    "eta_helice": 0.5401088433247322,
+    "desc_ouvert": 1.7132436102267192,
+    "desc_graine": 2.515483044874182
+   },
+   {
+    "theta": 3.0,
+    "P_elec": 3.767018390738404,
+    "P_rotor": 0.8252156025576043,
+    "tours_s": 6.157368337612159,
+    "eta_helice": 0.526228801426012,
+    "desc_ouvert": 1.7662624755704006,
+    "desc_graine": 2.6392660680841042
+   },
+   {
+    "theta": 4.0,
+    "P_elec": 3.4112111462456,
+    "P_rotor": 0.7155016037122136,
+    "tours_s": 5.708852645252382,
+    "eta_helice": 0.5120303084128673,
+    "desc_ouvert": 1.8368339293279585,
+    "desc_graine": 2.826765449581884
+   },
+   {
+    "theta": 5.0,
+    "P_elec": 3.1748711998783135,
+    "P_rotor": 0.6390610639596902,
+    "tours_s": 5.3433603815755095,
+    "eta_helice": 0.4977350747367782,
+    "desc_ouvert": 1.9418844471222823,
+    "desc_graine": null
+   },
+   {
+    "theta": 6.0,
+    "P_elec": 3.0214166002226404,
+    "P_rotor": 0.5852051701321014,
+    "tours_s": 5.042524410540382,
+    "eta_helice": 0.48352875826531727,
+    "desc_ouvert": 3.6093173797115803,
+    "desc_graine": null
+   },
+   {
+    "theta": 7.0,
+    "P_elec": 2.9302699176208025,
+    "P_rotor": 0.5477545405660524,
+    "tours_s": 4.7942676845924375,
+    "eta_helice": 0.46955907431184285,
+    "desc_ouvert": null,
+    "desc_graine": null
+   },
+   {
+    "theta": 8.0,
+    "P_elec": 2.8902459560822207,
+    "P_rotor": 0.5231024520946601,
+    "tours_s": 4.5904973192278975,
+    "eta_helice": 0.4559349938127126,
+    "desc_ouvert": null,
+    "desc_graine": null
+   },
+   {
+    "theta": 9.0,
+    "P_elec": 2.8958901048948005,
+    "P_rotor": 0.5091464946098989,
+    "tours_s": 4.4254771605905505,
+    "eta_helice": 0.44272559146330187,
+    "desc_ouvert": null,
+    "desc_graine": null
+   },
+   {
+    "theta": 10.0,
+    "P_elec": 2.944859756322731,
+    "P_rotor": 0.5045715923046077,
+    "tours_s": 4.294407437803155,
+    "eta_helice": 0.4299595568141475,
+    "desc_ouvert": null,
+    "desc_graine": null
+   },
+   {
+    "theta": 11.0,
+    "P_elec": 3.0353472080503936,
+    "P_rotor": 0.5082418155577852,
+    "tours_s": 4.1920914442886925,
+    "eta_helice": 0.41763002415736183,
+    "desc_ouvert": null,
+    "desc_graine": null
+   },
+   {
+    "theta": 12.0,
+    "P_elec": 3.1634369694021514,
+    "P_rotor": 0.5186802464390408,
+    "tours_s": 4.112036897977405,
+    "eta_helice": 0.40571031308863864,
+    "desc_ouvert": null,
+    "desc_graine": null
+   },
+   {
+    "theta": 13.0,
+    "P_elec": 3.3214603012093176,
+    "P_rotor": 0.5338353902132543,
+    "tours_s": 4.0466407441081955,
+    "eta_helice": 0.39417781723442774,
+    "desc_ouvert": null,
+    "desc_graine": null
+   },
+   {
+    "theta": 14.0,
+    "P_elec": 3.4987325742430815,
+    "P_rotor": 0.5513311058706323,
+    "tours_s": 3.9885751702661345,
+    "eta_helice": 0.3830306444894441,
+    "desc_ouvert": null,
+    "desc_graine": null
+   }
+  ]
+ },
+ "calage_retenu": 4.0,
+ "calage_meilleur_vol": 8.0,
+ "stationnaire": {
+  "optimiste": {
+   "P_elec": 1.5973188981831152,
+   "P_rotor": 0.3351994109321088,
+   "tours_s": 5.653591546060241,
+   "vitesse_bout": 10.252877455381173,
+   "Re_75": 39812.82568970862,
+   "eta_helice": 0.6363985048146193,
+   "minutes": 36.39849254030104
+  },
+  "prudent": {
+   "P_elec": 3.4112111462456,
+   "P_rotor": 0.7155016037122136,
+   "tours_s": 5.708852645252382,
+   "vitesse_bout": 10.353094330521634,
+   "Re_75": 40201.97663767399,
+   "eta_helice": 0.5120303084128673,
+   "minutes": 17.04379984334574
+  }
+ },
+ "quad_meme_masse": {
+  "P_elec": 5.836427845158383,
+  "minutes": 9.961572650680523
+ },
+ "descente": [
+  {
+   "masse_g": 30,
+   "optimiste": {
+    "ouvert": 1.6273129210837012,
+    "graine": 2.3890919929621743
+   },
+   "prudent": {
+    "ouvert": 1.8359371672712048,
+    "graine": 2.8253922257924953
+   }
+  },
+  {
+   "masse_g": 40,
+   "optimiste": {
+    "ouvert": 1.8729093254000402,
+    "graine": 2.748084678621392
+   },
+   "prudent": {
+    "ouvert": 2.1138833295881114,
+    "graine": 3.2513146452945496
+   }
+  },
+  {
+   "masse_g": 50,
+   "optimiste": {
+    "ouvert": 2.0890558653376616,
+    "graine": 3.064280749834534
+   },
+   "prudent": {
+    "ouvert": 2.358969302761791,
+    "graine": 3.625953621182706
+   }
+  },
+  {
+   "masse_g": 60,
+   "optimiste": {
+    "ouvert": 2.2841516957447827,
+    "graine": 3.349581085823966
+   },
+   "prudent": {
+    "ouvert": 2.579994198245676,
+    "graine": 3.96453844218914
+   }
+  },
+  {
+   "masse_g": 80,
+   "optimiste": {
+    "ouvert": 2.630089851873389,
+    "graine": 3.855347154682815
+   },
+   "prudent": {
+    "ouvert": 2.972392774005998,
+    "graine": 4.5648579657683355
+   }
+  },
+  {
+   "masse_g": 100,
+   "optimiste": {
+    "ouvert": 2.9346284529770457,
+    "graine": 4.300463086706255
+   },
+   "prudent": {
+    "ouvert": 3.3173823447315782,
+    "graine": 5.093173897918238
+   }
+  }
+ ],
+ "xcg_graine_cm": 4.7980057212124665,
+ "recuperation": {
+  "Qext": 0.03,
+  "descente": 19.438366904538317,
+  "P_recup": 1.3910261536905335,
+  "E_122m_pct_batterie": 0.2502701610678429,
+  "E_1000m_pct_batterie": 2.0513947628511704
+ },
+ "altitude": [
+  {
+   "h": 0,
+   "temp_C": 15.0,
+   "optimiste": 1.5973188981831152,
+   "prudent": 3.4112111462456
+  },
+  {
+   "h": 500,
+   "temp_C": 11.75,
+   "optimiste": 1.6270088544548114,
+   "prudent": 3.48622554326714
+  },
+  {
+   "h": 1000,
+   "temp_C": 8.5,
+   "optimiste": 1.6578691455076586,
+   "prudent": 3.5640877237050987
+  },
+  {
+   "h": 2000,
+   "temp_C": 2.0,
+   "optimiste": 1.723347627035341,
+   "prudent": 3.7289380686468667
+  },
+  {
+   "h": 3000,
+   "temp_C": -4.5,
+   "optimiste": 1.7942892154612649,
+   "prudent": 3.9070219413838565
+  }
+ ],
+ "montee_1ms": {
+  "P_elec": 7.39996965342473,
+  "altitude_max_60pct": 282.8444031566176
+ },
+ "solaire": [
+  {
+   "couverture": 0.0,
+   "masse_g": 30.02990967476089,
+   "pterostigma_g": 0.4000008722538278,
+   "P_optimiste": 1.5973188981831152,
+   "P_prudent": 3.4112111462456,
+   "Psol_été (midi)": 0.0,
+   "Psol_équinoxe (midi)": 0.0,
+   "Psol_hiver (midi)": 0.0,
+   "Psol_nuageux": 0.0,
+   "min_optimiste_été (midi)": 36.39849254030104,
+   "min_optimiste_équinoxe (midi)": 36.39849254030104,
+   "min_optimiste_hiver (midi)": 36.39849254030104,
+   "min_optimiste_nuageux": 36.39849254030104,
+   "min_prudent_été (midi)": 17.04379984334574,
+   "min_prudent_équinoxe (midi)": 17.04379984334574,
+   "min_prudent_hiver (midi)": 17.04379984334574,
+   "min_prudent_nuageux": 17.04379984334574,
+   "recharge_min_été (midi)": null,
+   "recharge_min_équinoxe (midi)": null,
+   "recharge_min_hiver (midi)": null,
+   "recharge_min_nuageux": null
+  },
+  {
+   "couverture": 0.067,
+   "masse_g": 32.520125121890004,
+   "pterostigma_g": 0.7577784637574416,
+   "P_optimiste": 1.7284791168973535,
+   "P_prudent": 3.769758332259757,
+   "Psol_été (midi)": 0.36490617701274025,
+   "Psol_équinoxe (midi)": 0.2760477243188937,
+   "Psol_hiver (midi)": 0.14178197479366186,
+   "Psol_nuageux": 0.059076346621265305,
+   "min_optimiste_été (midi)": 42.63798312462835,
+   "min_optimiste_équinoxe (midi)": 40.029429477412855,
+   "min_optimiste_hiver (midi)": 36.642153349388536,
+   "min_optimiste_nuageux": 34.8268261172136,
+   "min_prudent_été (midi)": 17.075631290011778,
+   "min_prudent_équinoxe (midi)": 16.641332532767155,
+   "min_prudent_hiver (midi)": 16.025462757041502,
+   "min_prudent_nuageux": 15.668278829880899,
+   "recharge_min_été (midi)": 177.03180726848748,
+   "recharge_min_équinoxe (midi)": 234.01750606490526,
+   "recharge_min_hiver (midi)": 455.62914534103277,
+   "recharge_min_nuageux": 1093.5002533949244
+  },
+  {
+   "couverture": 0.134,
+   "masse_g": 34.21034056901912,
+   "pterostigma_g": 1.1155560552610553,
+   "P_optimiste": 1.8200109933633892,
+   "P_prudent": 4.020554613001286,
+   "Psol_été (midi)": 0.7298123540254805,
+   "Psol_équinoxe (midi)": 0.5520954486377874,
+   "Psol_hiver (midi)": 0.2835639495873237,
+   "Psol_nuageux": 0.11815269324253061,
+   "min_optimiste_été (midi)": 53.329730841811674,
+   "min_optimiste_équinoxe (midi)": 45.854789178866376,
+   "min_optimiste_hiver (midi)": 37.84054923045809,
+   "min_optimiste_nuageux": 34.16265619521388,
+   "min_prudent_été (midi)": 17.66774649136308,
+   "min_prudent_équinoxe (midi)": 16.762486523513488,
+   "min_prudent_hiver (midi)": 15.557973042107006,
+   "min_prudent_nuageux": 14.898516656017376,
+   "recharge_min_été (midi)": 88.51590363424374,
+   "recharge_min_équinoxe (midi)": 117.00875303245263,
+   "recharge_min_hiver (midi)": 227.81457267051638,
+   "recharge_min_nuageux": 546.7501266974622
+  },
+  {
+   "couverture": 0.201,
+   "masse_g": 35.90055601614822,
+   "pterostigma_g": 1.4733336467646692,
+   "P_optimiste": 1.9135072766914627,
+   "P_prudent": 4.277181665230383,
+   "Psol_été (midi)": 1.0947185310382206,
+   "Psol_équinoxe (midi)": 0.8281431729566808,
+   "Psol_hiver (midi)": 0.42534592438098556,
+   "Psol_nuageux": 0.1772290398637959,
+   "min_optimiste_été (midi)": 71.00732674777426,
+   "min_optimiste_équinoxe (midi)": 53.56727737718422,
+   "min_optimiste_hiver (midi)": 39.06834424219758,
+   "min_optimiste_nuageux": 33.48541654604097,
+   "min_prudent_été (midi)": 18.268868341426455,
+   "min_prudent_équinoxe (midi)": 16.856871887698908,
+   "min_prudent_hiver (midi)": 15.094101595095305,
+   "min_prudent_nuageux": 14.180651659310712,
+   "recharge_min_été (midi)": 59.01060242282916,
+   "recharge_min_équinoxe (midi)": 78.00583535496844,
+   "recharge_min_hiver (midi)": 151.87638178034425,
+   "recharge_min_nuageux": 364.5000844649748
+  },
+  {
+   "couverture": 0.268,
+   "masse_g": 37.590771463277335,
+   "pterostigma_g": 1.831111238268283,
+   "P_optimiste": 2.008917660402785,
+   "P_prudent": 4.539495580889456,
+   "Psol_été (midi)": 1.459624708050961,
+   "Psol_équinoxe (midi)": 1.1041908972755747,
+   "Psol_hiver (midi)": 0.5671278991746475,
+   "Psol_nuageux": 0.23630538648506122,
+   "min_optimiste_été (midi)": 105.84515921981303,
+   "min_optimiste_équinoxe (midi)": 64.26249600380744,
+   "min_optimiste_hiver (midi)": 40.32488061954018,
+   "min_optimiste_nuageux": 32.799050788192034,
+   "min_prudent_été (midi)": 18.877414800970712,
+   "min_prudent_équinoxe (midi)": 16.924263014376276,
+   "min_prudent_hiver (midi)": 14.636107394495234,
+   "min_prudent_nuageux": 13.510906414408943,
+   "recharge_min_été (midi)": 44.25795181712187,
+   "recharge_min_équinoxe (midi)": 58.504376516226316,
+   "recharge_min_hiver (midi)": 113.90728633525819,
+   "recharge_min_nuageux": 273.3750633487311
+  },
+  {
+   "couverture": 0.335,
+   "masse_g": 39.280986910406455,
+   "pterostigma_g": 2.188888829771897,
+   "P_optimiste": 2.1061953890694687,
+   "P_prudent": 4.807362442367584,
+   "Psol_été (midi)": 1.8245308850637012,
+   "Psol_équinoxe (midi)": 1.380238621594468,
+   "Psol_hiver (midi)": 0.7089098739683093,
+   "Psol_nuageux": 0.2953817331063265,
+   "min_optimiste_été (midi)": 206.41578606159584,
+   "min_optimiste_équinoxe (midi)": 80.08741374809503,
+   "min_optimiste_hiver (midi)": 41.60924834019398,
+   "min_optimiste_nuageux": 32.10711373229416,
+   "min_prudent_été (midi)": 19.49154649971301,
+   "min_prudent_équinoxe (midi)": 16.964662801965627,
+   "min_prudent_hiver (midi)": 14.185841858530436,
+   "min_prudent_nuageux": 12.885693389748383,
+   "recharge_min_été (midi)": 35.40636145369749,
+   "recharge_min_équinoxe (midi)": 46.80350121298106,
+   "recharge_min_hiver (midi)": 91.12582906820654,
+   "recharge_min_nuageux": 218.70005067898492
+  },
+  {
+   "couverture": 0.402,
+   "masse_g": 40.97120235753556,
+   "pterostigma_g": 2.5466664212755106,
+   "P_optimiste": 2.2052968630055725,
+   "P_prudent": 5.080657222418258,
+   "Psol_été (midi)": 2.189437062076441,
+   "Psol_équinoxe (midi)": 1.6562863459133617,
+   "Psol_hiver (midi)": 0.8506918487619711,
+   "Psol_nuageux": 0.3544580797275918,
+   "min_optimiste_été (midi)": 3665.871990436422,
+   "min_optimiste_équinoxe (midi)": 105.89961064486296,
+   "min_optimiste_hiver (midi)": 42.920260436555985,
+   "min_optimiste_nuageux": 31.41278458463546,
+   "min_prudent_été (midi)": 20.109156956461717,
+   "min_prudent_équinoxe (midi)": 16.978301152748074,
+   "min_prudent_hiver (midi)": 13.74479336452466,
+   "min_prudent_nuageux": 12.301639910776252,
+   "recharge_min_été (midi)": 29.50530121141458,
+   "recharge_min_équinoxe (midi)": 39.00291767748422,
+   "recharge_min_hiver (midi)": 75.93819089017212,
+   "recharge_min_nuageux": 182.2500422324874
+  },
+  {
+   "couverture": 0.46900000000000003,
+   "masse_g": 42.66141780466467,
+   "pterostigma_g": 2.9044440127791247,
+   "P_optimiste": 2.3061813016956103,
+   "P_prudent": 5.359262846210278,
+   "Psol_été (midi)": 2.5543432390891816,
+   "Psol_équinoxe (midi)": 1.9323340702322553,
+   "Psol_hiver (midi)": 0.992473823555633,
+   "Psol_nuageux": 0.41353442634885706,
+   "min_optimiste_été (midi)": Infinity,
+   "min_optimiste_équinoxe (midi)": 155.51807023532544,
+   "min_optimiste_hiver (midi)": 44.25642768077864,
+   "min_optimiste_nuageux": 30.71888409682769,
+   "min_prudent_été (midi)": 20.72786679960269,
+   "min_prudent_équinoxe (midi)": 16.96562835141131,
+   "min_prudent_hiver (midi)": 13.314130748788893,
+   "min_prudent_nuageux": 11.755598986494507,
+   "recharge_min_été (midi)": 25.290258181212494,
+   "recharge_min_équinoxe (midi)": 33.43107229498648,
+   "recharge_min_hiver (midi)": 65.08987790586183,
+   "recharge_min_nuageux": 156.21432191356067
+  },
+  {
+   "couverture": 0.536,
+   "masse_g": 44.351633251793785,
+   "pterostigma_g": 3.262221604282738,
+   "P_optimiste": 2.408810455220741,
+   "P_prudent": 5.643069386058176,
+   "Psol_été (midi)": 2.919249416101922,
+   "Psol_équinoxe (midi)": 2.2083817945511495,
+   "Psol_hiver (midi)": 1.134255798349295,
+   "Psol_nuageux": 0.47261077297012244,
+   "min_optimiste_été (midi)": Infinity,
+   "min_optimiste_équinoxe (midi)": 290.07827426360103,
+   "min_optimiste_hiver (midi)": 45.61593313127262,
+   "min_optimiste_nuageux": 30.02789460868967,
+   "min_prudent_été (midi)": 21.345023034299054,
+   "min_prudent_équinoxe (midi)": 16.92730370696978,
+   "min_prudent_hiver (midi)": 12.894744674849907,
+   "min_prudent_nuageux": 11.244650494412507,
+   "recharge_min_été (midi)": 22.128975908560935,
+   "recharge_min_équinoxe (midi)": 29.252188258113158,
+   "recharge_min_hiver (midi)": 56.953643167629096,
+   "recharge_min_nuageux": 136.68753167436554
+  }
+ ]
+}
