@@ -1,0 +1,23 @@
+{
+ "plie": {
+  "long_cm": 17.84,
+  "large_cm": 16.1,
+  "haut_cm": 5.96,
+  "garde_aile_helice_mm": 2.89,
+  "garde_corps_helice_mm": 4.05,
+  "garde_verticale_mm": 5.48,
+  "rayon_helice_reel_cm": 3.13
+ },
+ "ouvert": {
+  "long_cm": 15.31,
+  "large_cm": 29.62,
+  "haut_cm": 4.69,
+  "garde_aile_helice_mm": 0.67,
+  "garde_corps_helice_mm": 4.05,
+  "S_cm2": 142.17,
+  "cellules_cm2": 83.07,
+  "couverture": 0.58,
+  "garde_verticale_mm": 6.74,
+  "rayon_helice_reel_cm": 2.84
+ }
+}

@@ -1,0 +1,182 @@
+{
+ "envergure": [
+  {
+   "envergure_mm": 220,
+   "S_cm2": 90.65909811930631,
+   "masse_g": 78.4985015058609,
+   "hover_W": 8.927402133045215,
+   "chute_prudent": 4.9480231586590975,
+   "chute_optimiste": 3.7395557514479183,
+   "finesse_prudent": 2.3236543332508983,
+   "finesse_optimiste": 3.0780098356117827
+  },
+  {
+   "envergure_mm": 260,
+   "S_cm2": 121.83425496877986,
+   "masse_g": 80.42367135850537,
+   "hover_W": 9.235616155087472,
+   "chute_prudent": 3.916347367207259,
+   "chute_optimiste": 2.8109686757173087,
+   "finesse_prudent": 2.7043353992614705,
+   "finesse_optimiste": 3.6971350502094324
+  },
+  {
+   "envergure_mm": 300,
+   "S_cm2": 142.17,
+   "masse_g": 81.6794714,
+   "hover_W": 9.438668904084059,
+   "chute_prudent": 3.4051634457332507,
+   "chute_optimiste": 2.3738324171032117,
+   "finesse_prudent": 2.9528707255376205,
+   "finesse_optimiste": 4.150423641042863
+  },
+  {
+   "envergure_mm": 340,
+   "S_cm2": 184.23344784026955,
+   "masse_g": 84.27702951562944,
+   "hover_W": 9.863632495119846,
+   "chute_prudent": 2.7928299157659775,
+   "chute_optimiste": 1.891726200451388,
+   "finesse_prudent": 3.2784563251415344,
+   "finesse_optimiste": 4.7600279569017045
+  },
+  {
+   "envergure_mm": 380,
+   "S_cm2": 215.43296905584,
+   "masse_g": 86.20370394909497,
+   "hover_W": 10.183107896762873,
+   "chute_prudent": 2.4697220766189876,
+   "chute_optimiste": 1.6314390702684682,
+   "finesse_prudent": 3.505602372373161,
+   "finesse_optimiste": 5.2333894435494805
+  }
+ ],
+ "envergure_mm": 300,
+ "S_cm2": 142.17,
+ "masse_g": 81.6794714,
+ "budget": [
+  [
+   "Batterie 2S 450 mAh",
+   25.0,
+   "HYP"
+  ],
+  [
+   "4 moteurs 1202/1103",
+   12.5,
+   "HYP"
+  ],
+  [
+   "4 hélices 65 mm pliantes",
+   3.6,
+   "HYP"
+  ],
+  [
+   "Carte de vol + contrôleurs",
+   5.0,
+   "HYP"
+  ],
+  [
+   "Puce d'apprentissage + caméra",
+   5.0,
+   "HYP"
+  ],
+  [
+   "Tête : 1 servo",
+   2.0,
+   "HYP"
+  ],
+  [
+   "Capteurs (distance, vent, GPS)",
+   4.0,
+   "HYP"
+  ],
+  [
+   "Châssis carbone + coque",
+   9.0,
+   "HYP"
+  ],
+  [
+   "Ailes : nervures, film, joints",
+   4.739,
+   "HYP"
+  ],
+  [
+   "Déploiement : 1 servo + ressort",
+   2.5,
+   "HYP"
+  ],
+  [
+   "Cellules solaires",
+   4.0404713999999995,
+   "CALCUL"
+  ],
+  [
+   "Chargeur solaire",
+   0.8,
+   "HYP"
+  ],
+  [
+   "Fils, vis, pattes",
+   3.5,
+   "HYP"
+  ]
+ ],
+ "hover_W": 9.438668904084059,
+ "E_batt_J": 10189.8,
+ "autonomie_hover_min": 17.993003221727115,
+ "P_solaire_W": {
+  "plein soleil (1000 W/m2)": 1.6326802799999998,
+  "soleil d'équinoxe (700)": 1.1428761959999996,
+  "nuageux (150)": 0.24490204199999996
+ },
+ "chute_avant_ouverture": {
+  "vitesse": 10.494161396275612,
+  "hauteur_m": 6.0357134681595275,
+  "duree_s": 1.1219999999999872
+ },
+ "E_montee_100m_J": 342.25896906720084,
+ "cycle_100m": {
+  "chute hélices génératrices": {
+   "duree_s": 5.0,
+   "recup_J": 21.03826843302,
+   "pct_montee": 6.146885935628832
+  },
+  "plané plein soleil, aile optimiste": {
+   "duree_s": 42.125972869656074,
+   "distance_m": 415.0423641042863,
+   "vz": 2.3738324171032117,
+   "V": 9.993565117435633,
+   "finesse": 4.150423641042863,
+   "recup_J": 43.50266145830882,
+   "pct_montee": 12.710451847871747
+  },
+  "plané plein soleil, aile prudent": {
+   "duree_s": 29.367165950668927,
+   "distance_m": 295.2870725537621,
+   "vz": 3.4051634457332507,
+   "V": 10.494161396275612,
+   "finesse": 2.9528707255376205,
+   "recup_J": 30.326893156743242,
+   "pct_montee": 8.860803046125202
+  }
+ },
+ "autonomie_min": {
+  "vol sur place": 17.993003221727115,
+  "montée+plané, plein soleil (1000 W/m2), optimiste": 38.15820346587517,
+  "montée+plané, plein soleil (1000 W/m2), prudent": 29.599956229100833,
+  "montée+plané, soleil d'équinoxe (700), optimiste": 35.69307675075075,
+  "montée+plané, soleil d'équinoxe (700), prudent": 28.29517761927035,
+  "montée+plané, nuageux (150), optimiste": 31.913313002483047,
+  "montée+plané, nuageux (150), prudent": 26.17950428114228
+ },
+ "recharge_en_ascendance_min": {
+  "plein soleil (1000 W/m2)": 164.45554668672483,
+  "soleil d'équinoxe (700)": 312.8337570358309,
+  "nuageux (150)": null
+ },
+ "recharge_perche_min": {
+  "plein soleil (1000 W/m2)": 107.3053112154781,
+  "soleil d'équinoxe (700)": 155.39729076503744,
+  "nuageux (150)": 871.36080390579
+ }
+}
