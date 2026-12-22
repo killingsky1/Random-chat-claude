@@ -6,7 +6,11 @@
 const G = 9.81, RHO = 1.225, MU = 1.789e-5, RAD = Math.PI / 180;
 const D = { m: 0.081679, S: 0.014217, env: 0.30, COUV: 0.5843, PV: 0.22 * 0.90, RDT: 0.45, P_AV: 0.6, A: 4 * Math.PI * 0.0325 * 0.0325,
   E: 10189.8, F: 0.5 * 24e-3 * 24e-3 + 4 * 14e-3 * 14e-3 + 4 * 0.6 * 45e-3 * 4e-3 + 4 * 6e-3 * 3e-3, F_QUAD: 0.0022, RDT_CHUTE: 0.30, V_GEN: 20, P_VEILLE: 0.05 };
-D.W = D.m * G; D.corde = D.S / D.env; D.AR = D.env * D.env / D.S;
+/* version 2, « infini » : grandes ailes à deux plis, 10 g de batterie, bras inclinables (hélices en poussée ou en moulin), veille économe. HYP, voir ../infini */
+const VERSIONS = { actuel: { m: D.m, S: D.S, env: D.env, COUV: D.COUV, P_AV: D.P_AV, E: D.E, INCL: false }, infini: { m: 0.086, S: 0.0300, env: 0.56, COUV: 0.70, P_AV: 0.25, E: 10710, INCL: true } };
+const RDT_VOL = 0.45, MOULIN = 0.35;         // hélice × moteur en croisière ; hélice en moulin × génératrice (HYP)
+function version(n) { Object.assign(D, VERSIONS[n] || VERSIONS.actuel); D.nom = n; D.W = D.m * G; D.corde = D.S / D.env; D.AR = D.env * D.env / D.S; }
+version('actuel');
 const AILES = { prudente: { cdx: 0.06, clmax: 1.0 }, moyenne: { cdx: 0.03, clmax: 1.1 }, lisse: { cdx: 0, clmax: 1.2 } };
 const lim = (x, a, b) => x < a ? a : x > b ? b : x;
 
@@ -101,6 +105,11 @@ class Carte {
   vues() { let c = 0; for (const v of this.n) if (v > 0.5) c++; return c; }
 }
 
+/* ---- fil : âme Dyneema 0,08 mm et deux conducteurs de 0,08 mm. Réglages appris dans ../infini/cerf.js ---- */
+const FIL = { k: 90e9 * Math.PI / 4 * 0.08e-3 ** 2, d: 0.20e-3, cd: 1.1, lin: 4.6e-5, mat: 2.5, P: 9, eta: 0.80, L: 36 };
+const BASES = { petite: { E: 100 * 3600, PV: 20 }, moyenne: { E: 300 * 3600, PV: 60 }, prise: { E: 1000 * 3600, PV: 0, mur: true } }, BASE = { ...BASES.moyenne };      // au pied du mât : batterie (J), panneau (W), ou prise de courant
+/* météo changeante, inventée : vent de 0 à 40 km/h et nuages, par vagues de 3 h à 5 jours */
+function meteo(t, g, r) { const h = t / 3600; r.vent = Math.max(0.3, 5 + 3.2 * Math.sin(h / 19 + g) + 2.2 * Math.sin(h / 7.3 + 2 * g) + 1.3 * Math.sin(h / 2.9 + 3 * g)); r.nuages = lim(0.4 + 0.7 * Math.sin(h / 24 * 2.1 + g), 0, 1); return r; }
 /* ---- drone ---- */
 class Drone {
   constructor(monde, politique, carte) {
@@ -111,7 +120,7 @@ class Drone {
   angle() { this.al0 = this.best.al + (this.auto ? this.p.dal : 0) * RAD; this.eq = equilibre(this.al0, this.aile); }
   maison() {
     this.x = MAISON.x; this.y = MAISON.y; this.z = MAISON.z + 0.04; this.vx = this.vy = this.vz = 0; this.cap = Math.PI * 1.5; this.tx = this.ty = 0; this.al = this.al0; this.phi = 0;
-    this.T = 0; this.ouv = 1; this.E = D.E; this.etat = 'perche'; this.te = 0; this.cible = { x: MAISON.x, y: MAISON.y }; this.Pd = 0; this.Ps = 0; this.Pg = 0; this.wEst = 0; this.tc = 0; this.rentre = false; this.depart = false; this.vide = false; this.agl = 0; this.besoin = 0;
+    this.T = 0; this.ouv = 1; this.E = D.E; this.etat = 'perche'; this.te = 0; this.cible = { x: MAISON.x, y: MAISON.y }; this.Pd = 0; this.Ps = 0; this.Pg = 0; this.wEst = 0; this.tc = 0; this.rentre = false; this.depart = false; this.vide = false; this.agl = 0; this.besoin = 0; this.pousse = false; this.base = this.base === undefined ? BASE.E * 0.6 : this.base; this.sansPoser = 0; this.record = this.record || 0; this.Pf = 0;
     this.b = { moteurs: 0, bord: 0, soleil: 0, chute: 0, air: 0, vol: 0, plane: 0, dist: 0, haut: 0, chocs: 0, cycles: 0, pannes: 0 }; this.raison = 'Prêt à décoller.';
   }
   loin() { return Math.hypot(this.x - MAISON.x, this.y - MAISON.y) > 5; }
@@ -139,16 +148,18 @@ class Drone {
     this.besoin = s === 'perche' ? 0 : this.pourRentrer() / D.E;
     if (s !== 'perche' && this.vide) { if (s !== 'plane' && s !== 'chute') this.va('plane', 'Batterie vide : il se pose en planant.'); return; }
     if (this.auto && !this.rentre && s !== 'perche' && pct < Math.max(0.12, 1.5 * this.besoin + 0.06)) { this.rentre = true; this.raison = 'Réflexe : il garde de quoi rentrer (' + Math.round(100 * this.besoin) + ' % de batterie) et fait demi-tour.'; }
-    if (this.auto && !this.rentre && s !== 'perche' && this.M._s && this.M._s.el < 0.03) { this.rentre = true; this.raison = 'Le soleil se couche, il rentre.'; }
-    if (s === 'perche') { if (this.auto && (this.depart || (this.te > 3 && pct > (this.loin() ? 0.35 : 0.9) && this.M.soleil(this.t).el > 0.12))) {
-      if (this.M.r.vent > 9) { this.depart = false; this.raison = 'Réflexe : vent trop fort pour planer, il reste perché.'; return; }
+    if (s === 'fil') { this.auFil(); return; }
+    if (this.auto && !D.INCL && !this.rentre && s !== 'perche' && this.M._s && this.M._s.el < 0.03) { this.rentre = true; this.raison = 'Le soleil se couche, il rentre.'; }
+    if (s === 'perche') { if (this.auto && (this.depart || (this.te > 3 && pct > (this.loin() ? 0.35 : 0.9) && (D.INCL || this.M.soleil(this.t).el > 0.12)))) {
+      if (this.M.r.vent > (D.INCL ? 13 : 9)) { this.depart = false; this.raison = 'Réflexe : vent trop fort pour planer, il reste perché.'; return; }
       this.depart = false; this.rentre = false; if (this.loin()) { this.rentre = true; this.va('monte', 'Assez rechargé, il rentre au perchoir.'); } else { this.va('monte', 'Batterie chargée, il décolle.'); this.choisitCible(); } } return; }
     const planeur = s === 'plane' || s === 'chute' || s === 'generatrice';
+    if (D.INCL && s === 'plane') { if (this.pousse ? agl > p.haut || this.vzm > 1.6 : agl < p.bas) this.pousse = !this.pousse; }
     if (planeur && !this.vide && (aglD < 12 || agl < 14)) { this.va('monte', 'Réflexe : le sol approche, il rallume les moteurs.'); return; }
     if (!this.auto) return;
     if (this.rentre) {
       const d = Math.hypot(this.x - MAISON.x, this.y - MAISON.y); this.cible.x = MAISON.x; this.cible.y = MAISON.y;
-      if (s === 'plane' && (d < 60 || agl < p.bas)) this.va(d < 60 ? 'retour' : 'monte'); else if (s !== 'plane' && s !== 'monte' && s !== 'pose') this.va(d < 3 ? 'pose' : 'retour');
+      if (s === 'plane' && (d < 60 || agl < p.bas || D.INCL)) this.va(d < 60 || D.INCL ? 'retour' : 'monte'); else if (s !== 'plane' && s !== 'monte' && s !== 'pose') this.va(d < 3 ? 'pose' : 'retour');
       if (s === 'monte' && agl > 40) this.va('retour'); return;
     }
     if (s === 'monte') { if (agl > p.haut) { this.b.cycles++; this.choisitCible(); this.va(this.chute === 'ailes' ? 'chute' : 'generatrice', this.chute === 'ailes' ? 'Assez haut : il se laisse tomber pour prendre de la vitesse.' : 'Il tombe, les hélices freinent et rechargent.'); } }
@@ -156,8 +167,9 @@ class Drone {
     else if (s === 'plane') {
       if (this.te - this.tc > 2.5 || this.te < this.tc) { this.tc = this.te; this.choisitCible(); }
       const net = this.vzm; 
-      if (agl < p.bas) this.va('monte', 'Trop bas pour continuer à planer, il remonte.');
-      else if (this.te > 4) this.raison = net > 0.15 ? "L'air le porte : il monte sans moteur." : this.wEst > 1.2 ? "L'air monte de " + this.wEst.toFixed(1).replace('.', ',') + ' m/s ici, il en profite.' : this.connue && this.wCible > 1 ? 'Il va vers un endroit où il se rappelle que l’air monte.' : 'Il explore et note où l’air monte.';
+      if (this.pousse) { if (this.te > 4) this.raison = 'Bras inclinés vers l’avant : il remonte doucement, ailes ouvertes.'; }
+      else if (agl < p.bas) this.va('monte', 'Trop bas pour continuer à planer, il remonte.');
+      else if (this.te > 4) this.raison = this.Pg > 0.05 ? "L'air monte plus qu'il n'en faut : ses hélices font éolienne." : net > 0.15 ? "L'air le porte : il monte sans moteur." : this.wEst > 1.2 ? "L'air monte de " + this.wEst.toFixed(1).replace('.', ',') + ' m/s ici, il en profite.' : this.connue && this.wCible > 1 ? 'Il va vers un endroit où il se rappelle que l’air monte.' : 'Il explore et note où l’air monte.';
     }
   }
 
@@ -171,10 +183,11 @@ class Drone {
   pas(dt) {
     const M = this.M, b = this.b; this.t += dt; this.te += dt; this.td = (this.td || 0) + dt; if (this.td >= 0.1) { this.td %= 0.1; this.decide(); }
     let s = this.etat; const so = M._sd && Math.abs(M._sdt - this.t) < 5 ? M._sd : (M._sdt = this.t, M._sd = M.soleil(this.t));
-    const veutOuv = s === 'perche' ? 1 : s === 'plane' ? lim(1 - (this.agl - 108) / 10, 0.15, 1) : 0; this.ouv += lim(veutOuv - this.ouv, -dt / 0.35, dt / (s === 'perche' ? 1.2 : 0.35));
+    const veutOuv = s === 'perche' || s === 'fil' ? 1 : s === 'plane' ? lim(1 - (this.agl - 108) / 10, 0.15, 1) : 0; this.ouv += lim(veutOuv - this.ouv, -dt / 0.35, dt / (s === 'perche' ? 1.2 : 0.35));
     if (s === 'perche' && !this.auto && this.cmd.monte > 0.3) { this.z += 0.05; this.va('libre', 'Tu pilotes.'); s = 'libre'; }
     if (s === 'libre' && this.cmd.monte < -0.3 && this.te > 1 && this.agl < 0.12 && this.V < 6) { this.va('perche', 'Posé. Pousse vers le haut pour décoller.'); s = 'perche'; }
     if (s === 'perche') { this.vx = this.vy = this.vz = 0; this.T = 0; this.Pd = D.P_VEILLE; this.Ps = this.ouv * D.S * D.COUV * D.PV * (so.direct * Math.max(0, so.z) + so.diffus); this.Pg = 0; this.bilan(dt, 0); return; }
+    if (s === 'fil') { this.vole_fil(dt, so); return; }
     dt = Math.min(dt, 0.05);                 // les grands pas ne servent qu'au perchoir
     M.air(this.x, this.y, this.z, this.t, this.a); const A = this.a, ux = this.vx - A.x, uy = this.vy - A.y, uz = this.vz - A.z, V = Math.hypot(ux, uy, uz) + 1e-6;
     this.ix = ux / V; this.iy = uy / V; this.iz = uz / V;
@@ -184,7 +197,7 @@ class Drone {
       if (s === 'libre') { const c = this.cmd, q = 12; gx = (Math.sin(this.cap) * c.avant + Math.cos(this.cap) * c.cote) * q; gy = (Math.cos(this.cap) * c.avant - Math.sin(this.cap) * c.cote) * q; gz = c.monte * (c.monte > 0 ? 5 : 2.5); this.cap += c.tourne * 1.8 * dt; if (this.z - h < 1.5 && gz < 0) gz *= 0.3; }
       else if (s === 'monte') { const q = Math.min(4, d * 0.2); gx = ex / d * q; gy = ey / d * q; gz = this.auto ? this.p.vc : 4; this.tourneVers(Math.atan2(ex, ey), 2 * dt); if (!this.auto && this.te > 1.2) { this.va('libre'); } }
       else if (s === 'retour') { const q = Math.min(9, d * 0.5); gx = ex / d * q; gy = ey / d * q; const zc = Math.max(h, sol(this.x + ex / d * 25, this.y + ey / d * 25), MAISON.z) + 18; gz = lim((zc - this.z) * 0.6, -2, 4); this.tourneVers(Math.atan2(ex, ey), 2 * dt); }
-      else { gx = ex * 0.9; gy = ey * 0.9; const hh = this.z - MAISON.z; gz = -lim(hh * 0.5, 0.25, 2); if (hh < 0.06) { this.z = MAISON.z + 0.04; this.phi = 0; this.va('perche', 'Perché : ailes ouvertes au soleil, il se recharge.'); return; } }
+      else { gx = ex * 0.9; gy = ey * 0.9; const hh = this.z - MAISON.z; gz = -lim(hh * 0.5, 0.25, 2); if (D.INCL && hh < FIL.mat + 0.3 && d < 0.5) { this.filT = this.t; this.va('fil', 'Il accroche le fil au bout du mât, sans se poser.'); return; } if (hh < 0.06) { this.z = MAISON.z + 0.04; this.phi = 0; this.va('perche', 'Perché : ailes ouvertes au soleil, il se recharge.'); return; } }
       const dq = 0.5 * RHO * V * D.F_QUAD, k = 2.2; let ax = lim((gx - this.vx) * k, -7, 7) + dq * ux / D.m, ay = lim((gy - this.vy) * k, -7, 7) + dq * uy / D.m, az = Math.max(2, G + lim((gz - this.vz) * 3, -6, 12) + dq * uz / D.m);
       const inc = Math.hypot(ax, ay) / az; if (inc > 1) { ax /= inc; ay /= inc; }
       const r = Math.min(1, dt / 0.12); this.tx += (ax / az - this.tx) * r; this.ty += (ay / az - this.ty) * r;      // inclinaison réelle, avec retard
@@ -205,7 +218,8 @@ class Drone {
         al += lim((V - this.eq.V) * 0.012, -0.05, 0.06);
       }
       this.al += (al - this.al) * Math.min(1, dt / 0.12); this.phi += lim((ph - this.phi) / 0.25, -4, 4) * dt;
-      const Lf = q * D.S * this.ouv * o.cl, Df = q * (D.S * this.ouv * o.cd + D.F);
+      let a = 0, Th = 0; if (D.INCL && s === 'plane' && !this.vide) { if (this.pousse) { Th = lim(q * (D.S * o.cd + D.F) + D.W * (1.3 - Math.max(0, A.z) * 0.5) / V, 0, 0.6); Pm = Th * V / RDT_VOL; } else if (this.auto) a = lim((this.agl - 88) / 14, 0, 1) * lim(this.vzm * 0.5 + 0.25, 0, 1) * 0.33; this.Pg = q * V * D.A * 4 * a * (1 - a) ** 2 * MOULIN; }
+      const Lf = q * D.S * this.ouv * o.cl, Df = q * (D.S * this.ouv * o.cd + D.F + 4 * a * (1 - a) * D.A) - Th;
       const ix = ux / V, iy = uy / V, iz = uz / V, cg = Math.max(vh / V, 1e-3), sx = vh > 1e-3 ? uy / vh : Math.cos(this.cap), sy = vh > 1e-3 ? -ux / vh : -Math.sin(this.cap);   // s : droite horizontale
       const hx = vh > 1e-3 ? ux / vh : Math.sin(this.cap), hy = vh > 1e-3 ? uy / vh : Math.cos(this.cap);
       const lx = -iz * hx, ly = -iz * hy, lz = cg, cp = Math.cos(this.phi), sp = Math.sin(this.phi);     // l : portance, perpendiculaire à l'air
@@ -229,8 +243,48 @@ class Drone {
     if (this.E <= 1 && this.etat !== 'perche') { this.E = 1; this.vide = true; }
   }
   bilan(dt, wa) {
+    if (D.INCL) { const so = this.M._sd; if (BASE.mur) this.base = BASE.E; else if (so) this.base = Math.min(BASE.E, this.base + BASE.PV * 0.85 * (so.direct * Math.max(0, so.z) + so.diffus) / 1000 * dt); }      // panneau au sol
+    if (this.etat === 'perche') this.sansPoser = 0; else { this.sansPoser += dt; this.record = Math.max(this.record, this.sansPoser); }
     const b = this.b; this.E = lim(this.E + (this.Ps + this.Pg - this.Pd) * dt, 0, D.E); b.soleil += this.Ps * dt; b.chute += this.Pg * dt; b.moteurs += Math.max(0, this.Pd - D.P_AV) * dt; b.bord += Math.min(this.Pd, D.P_AV) * dt;
     if (this.etat !== 'perche') { b.vol += dt; b.dist += Math.hypot(this.vx, this.vy) * dt; if (this.etat === 'plane') { b.plane += dt; if (wa > 0) b.air += wa * D.W * dt; } b.haut = Math.max(b.haut, this.z - sol(this.x, this.y)); }
+  }
+  /* au fil : quand le quitter, et comment y voler selon le vent */
+  auFil() {
+    const M = this.M, v = Math.hypot(this.a.x || 0, this.a.y || 0), so = M._sd, pct = this.E / D.E, w = this.vf = (this.vf || v) + (v - (this.vf || v)) * 0.004;      // vent moyen sur 25 s
+    this.mode = w > (this.mode === 'fixe' ? 4.5 : 5.1) ? 'fixe' : 'rond';
+    this.raison = this.Pf < -0.1 ? 'Le vent le porte : ses hélices font éolienne et chargent la base par le fil.' : this.mode !== 'rond' ? 'Au fil, comme un cerf-volant : le vent fait presque tout.' : so && so.el < 0.05 ? 'Nuit sans assez de vent : il tourne au bout du fil, la base le nourrit.' : 'L’air ne porte pas assez : il tourne au bout du fil, la base le nourrit.';
+    /* repart libre quand le soleil ou la pente peut le porter : seuil sur ce qu'il a mesuré */
+    const libre = (so ? so.direct * Math.max(0, so.z) + so.diffus : 0) * D.S * D.COUV * D.PV, vent = M.r.vent; this.gain = libre / 3.2 + lim((vent - 4.5) / 2.5, 0, 1.2) * this.pente();
+    if (this.auto && this.te > 600 && pct > 0.95 && this.gain > 1 && vent < 12) { this.te = 0; this.rentre = false; this.va('plane', 'Il lâche le fil et repart libre.'); this.phi = 0; this.pousse = true; this.choisitCible(); }
+  }
+  pente() { let b = 0; const c = this.carte; for (let i = 0; i < c.n.length; i++) if (c.n[i] > 3 && c.w[i] > b) b = c.w[i]; return lim((b - 1.2) / 0.8, 0, 1); }      // connaît-il un endroit où l'air monte assez ?
+  /* physique au fil : même pilote que ../infini/cerf.js, ancré au bout du mât */
+  vole_fil(dt, so) {
+    const M = this.M, n = Math.max(1, Math.ceil(dt / 0.01)), h = dt / n, fixe = this.mode === 'fixe', L = FIL.L = (FIL.L || 30) + lim((fixe ? 60 : 36) - (FIL.L || 30), -0.5 * dt, 0.5 * dt), clm = this.aile.clmax * 0.92, X0 = MAISON.x, Y0 = MAISON.y, Z0 = MAISON.z + FIL.mat; let Pm = 0, Pg = 0;
+    const kf = FIL.k / L, cf = 0.5 * Math.sqrt(kf * D.m), Pz = D.W + FIL.lin * L * G * 0.5, a0 = this.a, dw = this.dirF = (() => { const c = Math.atan2(a0.y || 0, a0.x || 0); if (this.dirF === undefined) return c; let e = c - this.dirF; e = Math.atan2(Math.sin(e), Math.cos(e)); return this.dirF + e * Math.min(1, dt / 20); })(), cd = Math.cos(dw), sd = Math.sin(dw), vr = fixe ? 8.1 : 8.6;
+    const chemin = (u, c) => { const R = Math.min(20, L * 0.7), x = R * Math.cos(u), y = R * Math.sin(u), z = Math.sqrt(L * L - R * R) * 0.92; c[0] = X0 + x * cd - y * sd; c[1] = Y0 + x * sd + y * cd; c[2] = Z0 + z; }, c = this.cf || (this.cf = [0, 0, 0]);
+    for (let i = 0; i < n; i++) {
+      M.air(this.x, this.y, this.z, this.t, this.a); const A = this.a, ux = this.vx - A.x, uy = this.vy - A.y, uz = this.vz - A.z, V = Math.hypot(ux, uy, uz) + 1e-6, ix = ux / V, iy = uy / V, iz = uz / V, qx = this.x - X0, qy = this.y - Y0, qz = this.z - Z0, r = Math.hypot(qx, qy, qz) + 1e-6, rx = qx / r, ry = qy / r, rz = qz / r, vg = Math.hypot(this.vx, this.vy, this.vz) + 1e-6;
+      const haut = this.z - sol(this.x, this.y), dans1s = haut + this.z + this.vz - sol(this.x + this.vx, this.y + this.vy); if (dans1s < 17) this.sauve = true; else if (haut > 15) this.sauve = false;      // il voit le sol venir : il remonte aux moteurs
+      if (this.te < 6 && V < 7.5 || qz < 6 || this.sauve) {      // décolle du mât aux moteurs
+        const gz = 4, dq = 0.5 * RHO * V * D.F_QUAD, ax = lim((ix * 0 + Math.cos(this.te) - this.vx) * 2, -5, 5), ay = lim((Math.sin(this.te) - this.vy) * 2, -5, 5), az = G + lim((gz - this.vz) * 3, -4, 5); this.vx += ax * h; this.vy += ay * h; this.vz += (az - G) * h; const T = D.m * Math.hypot(ax, ay, az); Pm += pRotors(T, V * 0.7, V * 0.3) * h; this.T = T; this.nx = ax / az; this.ny = ay / az; this.nz = 1; this.phi = 0; this.sorti = false;
+      } else {
+        const Tf = r > L ? Math.max(0, kf * (r - L) + cf * (this.vx * rx + this.vy * ry + this.vz * rz)) : 0, l1 = 11; let u = this.uf || 0; for (let k = 0; k < 40; k++) { chemin(u, c); if (Math.hypot(c[0] - this.x, c[1] - this.y, c[2] - this.z) > l1) break; u += 0.02; } this.uf = u % 6.283185307;
+        const dx = c[0] - this.x, dy = c[1] - this.y, dz = c[2] - this.z, l = Math.hypot(dx, dy, dz) + 1e-6, co = (dx * this.vx + dy * this.vy + dz * this.vz) / (l * vg), k = lim(2 * vg * vg / l * (co < 0 ? 2 : 1), 0, 40); let gx = k * (dx / l - co * this.vx / vg), gy = k * (dy / l - co * this.vy / vg), gz = k * (dz / l - co * this.vz / vg);
+        if (fixe) {                              // face au vent : zigzag de côté si le vent est trop faible pour le porter sur place, immobile sinon
+          const av = qx * cd + qy * sd, lat = -qx * sd + qy * cd, va = this.vx * cd + this.vy * sd, vl = -this.vx * sd + this.vy * cd, wa = A.x * cd + A.y * sd, cote = Math.sqrt(Math.max(0, 66 - wa * wa)); if (lat > 17) this.bf = -1; else if (lat < -17) this.bf = 1; else if (!this.bf) this.bf = 1;
+          const ga = lim(1.3 * (lim(0.25 * (8 - av), -4, 4) - va), -5, 5), g = lim(1.3 * ((cote > 2 ? this.bf * cote : lim(-0.35 * lat, -3, 3)) - vl), -6, 6); gx = ga * cd - g * sd; gy = ga * sd + g * cd; gz = lim(1.3 * (lim(0.35 * (L * 0.62 - qz), -2, 2) - this.vz), -5, 5);
+        }
+        let fx = D.m * gx + Tf * rx, fy = D.m * gy + Tf * ry, fz = D.m * gz + Tf * rz + Pz; const dd = fx * ix + fy * iy + fz * iz; fx -= dd * ix; fy -= dd * iy; fz -= dd * iz; const F = Math.hypot(fx, fy, fz) + 1e-9, q = 0.5 * RHO * V * V, cl = lim(F / (q * D.S), 0.1, clm); fx /= F; fy /= F; fz /= F;
+        this.al = cl / (2 * Math.PI * 0.9) - 0.10; const o = polaire(this.al, V, this.aile, this.o), Lf = q * D.S * o.cl, dv = vr - V, Th = lim(0.35 * dv, 0, 0.6), a = lim(-0.10 * (dv + 0.4), 0, 0.33), Df = q * (D.S * o.cd + D.F + 4 * a * (1 - a) * D.A + 0.25 * FIL.cd * FIL.d * r) - Th;
+        this.vx += (Lf * fx - Df * ix - Tf * rx) / D.m * h; this.vy += (Lf * fy - Df * iy - Tf * ry) / D.m * h; this.vz += (Lf * fz - Df * iz - Tf * rz - Pz) / D.m * h; Pm += Th * V / RDT_VOL * h; Pg += q * V * D.A * 4 * a * (1 - a) ** 2 * MOULIN * h; this.nx = fx; this.ny = fy; this.nz = fz; this.T = 0; this.Tf = Tf;
+      }
+      this.x += this.vx * h; this.y += this.vy * h; this.z += this.vz * h; this.V = V; this.ix = ix; this.iy = iy; this.iz = iz;
+    }
+    this.cap = Math.atan2(this.vx, this.vy); this.vzm = this.vz; const sl = sol(this.x, this.y); if (this.z < sl + 0.05) { this.z = sl + 0.05; this.vz = 3; this.b.chocs++; this.te = 0; }
+    const inc = Math.max(0, this.nx * so.x + this.ny * so.y + this.nz * so.z); this.Ps = D.S * D.COUV * D.PV * (so.direct * inc + so.diffus); this.Pg = Pg / dt; this.Pd = Pm / dt + D.P_AV; const net = this.Ps + this.Pg - this.Pd;
+    /* le fil : la base complète et recharge le drone, ou reçoit le surplus */
+    let f = net < 0 || this.E < 0.97 * D.E ? lim(-net + (this.E < 0.97 * D.E ? 3 : 0), 0, FIL.P) : -net; if (f > 0 && this.base <= 0) f = 0; this.Pf = f; this.base = lim(this.base - (f > 0 ? f / FIL.eta : f * FIL.eta) * dt, 0, BASE.E); this.bilan(dt, 0); this.E = lim(this.E + f * dt, 0, D.E); this.b.fil = (this.b.fil || 0) + f * dt; this.b.tfil = (this.b.tfil || 0) + dt; if (this.E <= 1) { this.E = 1; this.vide = true; this.va('plane'); }
   }
   tourneVers(c, m) { let e = c - this.cap; e = Math.atan2(Math.sin(e), Math.cos(e)); this.cap += lim(e, -m, m); }
   capCible() {                              // cap à tenir dans l'air pour que la trace au sol aille vers la cible
@@ -272,6 +326,6 @@ function* entraine(regl, pol, carte, opt) {
     yield { fin: G_ + 1, moy: L.reduce((a, e) => a + e.w, 0) / L.length, best: L[0].w, pol: enP(mu), vols };
   }
 }
-g.AESHNA = { D, G, RAD, AILES, REGL, DEMI, PAS, NG, H, CEL, NC, MAISON, COLONNES, lim, sol, relief, polaire, equilibre, meilleurAngle, pRotors, Monde, Carte, Drone, debutant, essai, entraine };
+g.AESHNA = { D, VERSIONS, FIL, BASE, BASES, version, meteo, G, RAD, AILES, REGL, DEMI, PAS, NG, H, CEL, NC, MAISON, COLONNES, lim, sol, relief, polaire, equilibre, meilleurAngle, pRotors, Monde, Carte, Drone, debutant, essai, entraine };
 if (typeof module !== 'undefined') module.exports = g.AESHNA;
 })(typeof self !== 'undefined' ? self : globalThis);

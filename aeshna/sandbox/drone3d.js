@@ -1,7 +1,7 @@
 /* Le drone à l'écran : corps exporté de Blender (drone.glb), ailes calculées ici avec les formules de modele3d.Aile.
    Repère du modèle : x avant, y gauche, z haut, en cm. Repère three : (x, z, -y). */
 class Drone3D {
-  constructor() { this.g = new THREE.Group(); this.c = new THREE.Group(); this.c.scale.setScalar(0.01); this.g.add(this.c); this.ouv = -1; this.spin = 0; this.pli = 0; this.rotors = []; this.ailes = []; this.q = new THREE.Quaternion(); this.pret = false; }
+  constructor() { this.g = new THREE.Group(); this.c = new THREE.Group(); this.c.scale.setScalar(0.01); this.g.add(this.c); this.ouv = -1; this.kl = 1; this.kc = 1; this.inc = 0; this.spin = 0; this.pli = 0; this.rotors = []; this.ailes = []; this.q = new THREE.Quaternion(); this.pret = false; }
   charge(url, env) {
     return new Promise((ok, ko) => new THREE.GLTFLoader().load(url, x => { this.monte(x.scene); ok(); }, null, ko));
   }
@@ -12,9 +12,9 @@ class Drone3D {
     this.P = P; this.c.add(P.corps, P.pattes_sorties, P.pattes_rentrees); this.tete = new THREE.Group(); this.tete.position.set(4.75, 0.08, 0); P.tete.position.set(0, 0, 0); P.tete.rotation.set(0, 0, 0); this.tete.add(P.tete); this.c.add(this.tete);
     const flou = new THREE.MeshBasicMaterial({ color: 0x20262a, transparent: true, opacity: 0.2, side: 2, depthWrite: false }), disque = new THREE.RingGeometry(0.5, 3.2, 40);
     for (const sx of [1, -1]) for (const sy of [1, -1]) {
-      const r = new THREE.Group(); r.position.set(sx * 5.4, 1.0, -sy * 4.8); const src = sx * sy > 0 ? P.pale_p : P.pale_m, pales = [];
+      const bras = new THREE.Group(), r = new THREE.Group(); bras.position.set(sx * 5.4, 0.45, -sy * 4.8); r.position.y = 0.55; bras.add(r); const src = sx * sy > 0 ? P.pale_p : P.pale_m, pales = [];
       for (let k = 0; k < 2; k++) { const piv = new THREE.Group(), b = src.clone(); b.position.set(0, 0, 0); b.rotation.set(0, 0, 0); piv.position.set(k ? -0.33 : 0.33, 0, 0); piv.add(b); piv.userData.base = k ? Math.PI : 0; r.add(piv); pales.push(piv); }
-      const d = new THREE.Mesh(disque, flou); d.rotation.x = -Math.PI / 2; r.add(d); this.c.add(r); this.rotors.push({ r, pales, d, sens: sx * sy });
+      const d = new THREE.Mesh(disque, flou); d.rotation.x = -Math.PI / 2; r.add(d); this.c.add(bras); this.rotors.push({ bras, r, pales, d, sens: sx * sy });
     }
     const tx = Drone3D.texture(); this.mAile = new THREE.MeshPhysicalMaterial({ map: tx, transparent: true, side: 2, roughness: 0.35, clearcoat: 0.6, clearcoatRoughness: 0.15, flatShading: true, alphaTest: 0.02 }); this.mNerv = new THREE.MeshStandardMaterial({ color: 0x14161a, roughness: 0.4, side: 2, flatShading: true }); this.mAmbre = mats.Ambre || new THREE.MeshStandardMaterial({ color: 0xc25a10 });
     for (const av of [true, false]) for (const co of [1, -1]) this.ailes.push(this.aile(av, co)); this.regleAiles(1); this.pret = true;
@@ -35,7 +35,7 @@ class Drone3D {
     const u = this.ouv, av = A.av, [le, te] = A.b[y] || (A.b[y] = this.bords(av, y)), c = le - te, w = c / A.nf, f = 0.11 + 0.875 * u, ax = av ? 0.45 : -0.45, t = j / A.nf;
     const dz = w * Math.sqrt(Math.max(0, 1 - f * f)); let z = (j % 2 ? dz : 0) - dz / 2 + 0.055 * c * 4 * t * (1 - t) * u + (0.085 * y + 0.00105 * y * y) * Math.sqrt(u), xl = (le - c * t - ax) * f, yy = y;
     const s = Math.min(1, u / 0.4), del = Math.PI * (1 - s * s * (3 - 2 * s)); if (y > 6.9) { yy = 6.9 + (y - 6.9) * Math.cos(del); z += (y - 6.9) * Math.sin(del) + 0.26 * (1 - Math.cos(del)); }
-    const a = (1 - u) * Math.PI / 2 + (av ? -4 : 5) * Math.PI / 180 * u, X = ax + xl * Math.cos(a) - yy * Math.sin(a), Y = xl * Math.sin(a) + yy * Math.cos(a) - (av ? 0 : 0.52 * (1 - s)); z += (-0.042 * yy + (av ? 0.06 : 0)) * (1 - s);
+    yy *= 1 + (this.kl - 1) * s; xl *= 1 + (this.kc - 1) * s; const a = (1 - u) * Math.PI / 2 + (av ? -4 : 5) * Math.PI / 180 * u, X = ax + xl * Math.cos(a) - yy * Math.sin(a), Y = xl * Math.sin(a) + yy * Math.cos(a) - (av ? 0 : 0.52 * (1 - s)); z += (-0.042 * yy + (av ? 0.06 : 0)) * (1 - s);
     o[k] = X; o[k + 1] = 1.62 + z; o[k + 2] = -A.co * (0.95 + Y);
   }
   aile(av, co) {
@@ -57,13 +57,13 @@ class Drone3D {
   }
   /* recopie l'état du simulateur */
   suit(d, dtr, immediat) {
-    if (!this.pret) return; this.g.position.set(d.x, d.z, -d.y); const V3 = THREE.Vector3, planeur = d.etat === 'plane' || d.etat === 'chute'; let av, up;
+    if (!this.pret) return; this.g.position.set(d.x, d.z, -d.y); const V3 = THREE.Vector3, planeur = d.etat === 'plane' || d.etat === 'chute' || (d.etat === 'fil' && !(d.T > 0.02)); let av, up;
     if (planeur && d.V > 2) { const i = new V3(d.ix, d.iz, -d.iy), l = new V3(d.nx, d.nz, -d.ny), a = d.al; av = i.clone().multiplyScalar(Math.cos(a)).addScaledVector(l, Math.sin(a)); up = l.multiplyScalar(Math.cos(a)).addScaledVector(i, -Math.sin(a)); }
     else { up = d.etat === 'perche' ? new V3(0, 1, 0) : new V3(d.nx || 0, d.nz || 1, -(d.ny || 0)); av = new V3(Math.sin(d.cap), 0, -Math.cos(d.cap)); }
     up.normalize(); av.addScaledVector(up, -av.dot(up)).normalize(); const dr = new V3().crossVectors(av, up), q = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(av, up, dr)); this.g.quaternion.slerp(q, immediat ? 1 : 1 - Math.exp(-9 * dtr));
     const tang = Math.asin(Math.max(-1, Math.min(1, new V3(1, 0, 0).applyQuaternion(this.g.quaternion).y))); this.tete.rotation.z += (Math.max(-0.9, Math.min(1.2, -tang - 0.12)) - this.tete.rotation.z) * Math.min(1, 8 * dtr);
-    this.regleAiles(d.ouv); const tourne = d.T > 0.02, cible = tourne ? 0 : d.etat === 'plane' || d.etat === 'chute' ? 1 : 0; this.pli += (cible - this.pli) * Math.min(1, 7 * dtr); const vit = tourne ? 1 : d.etat === 'generatrice' ? 0.6 : 0; this.vh = (this.vh || 0) + (vit - (this.vh || 0)) * Math.min(1, 6 * dtr); this.spin += this.vh * 46 * dtr;
-    for (const R of this.rotors) { let a = this.spin * R.sens; if (this.vh < 0.05 && this.pli > 0.02) { const e = Math.PI / 2 - R.r.rotation.y; a = R.r.rotation.y + Math.atan2(Math.sin(e), Math.cos(e)) * Math.min(1, 8 * dtr); } R.r.rotation.y = a; R.pales.forEach((p, k) => p.rotation.y = p.userData.base + (k ? -1 : 1) * this.pli * (Math.PI / 2 - 0.04)); R.d.material.opacity = 0.22 * this.vh; R.d.visible = this.vh > 0.05; }
+    this.regleAiles(d.ouv); const pousse = planeur && d.Pd > 0.8, moulin = planeur && d.Pg > 0.05, tourne = d.T > 0.02 || pousse, cible = tourne || moulin ? 0 : planeur ? 1 : 0; this.inc += ((pousse || moulin ? 1 : 0) - this.inc) * Math.min(1, 4 * dtr); this.pli += (cible - this.pli) * Math.min(1, 7 * dtr); const vit = tourne ? 1 : moulin ? 0.45 : d.etat === 'generatrice' ? 0.6 : 0; this.vh = (this.vh || 0) + (vit - (this.vh || 0)) * Math.min(1, 6 * dtr); this.spin += this.vh * 46 * dtr;
+    for (const R of this.rotors) { R.bras.rotation.z = -this.inc * Math.PI / 2; let a = this.spin * R.sens; if (this.vh < 0.05 && this.pli > 0.02) { const e = Math.PI / 2 - R.r.rotation.y; a = R.r.rotation.y + Math.atan2(Math.sin(e), Math.cos(e)) * Math.min(1, 8 * dtr); } R.r.rotation.y = a; R.pales.forEach((p, k) => p.rotation.y = p.userData.base + (k ? -1 : 1) * this.pli * (Math.PI / 2 - 0.04)); R.d.material.opacity = 0.22 * this.vh; R.d.visible = this.vh > 0.05; }
     const sol = d.etat === 'perche' || d.etat === 'pose' || (d.agl < 3 && !planeur); this.P.pattes_sorties.visible = sol; this.P.pattes_rentrees.visible = !sol;
   }
 }

@@ -1,0 +1,6 @@
+/* La même cavité, mais pour la lumière : boîte miroir de 6 mm au bout de la fibre, cellules GaAs sur une partie des murs.
+   Tir de rayons au hasard (Monte-Carlo), comparé à la formule. node cavite.js */
+let s = 12345; const al = () => (s = s * 16807 % 2147483647) / 2147483647;
+function cavite({ cellule, absorbe, miroir, trou }, N) { let pris = 0, bonds = 0; for (let i = 0; i < N; i++) for (let k = 0; ; k++) { bonds++; const u = al(); if (u < trou) break; if (u < trou + cellule) { if (al() < absorbe) { pris++; break; } } else if (al() > miroir) break; } return { pris: pris / N, bonds: bonds / N }; }
+const trou = (0.0625 / 6) ** 2 / 4, N = 400000;
+for (const c of [{ n: 'cellule nue, sans cavité', cellule: 1, absorbe: 0.70, miroir: 0, trou: 0, nu: 1 }, { n: 'cavité, miroir argent 97 %', cellule: 0.5, absorbe: 0.70, miroir: 0.97, trou }, { n: 'cavité, miroir diélectrique 99,5 %', cellule: 0.5, absorbe: 0.70, miroir: 0.995, trou }]) { const r = c.nu ? { pris: c.absorbe, bonds: 1 } : cavite(c, N), th = c.nu ? c.absorbe : c.cellule * c.absorbe / (c.cellule * c.absorbe + (1 - c.cellule - c.trou) * (1 - c.miroir) + c.trou); console.log(`${c.n} : lumière captée ${(100 * r.pris).toFixed(1)} % (formule ${(100 * th).toFixed(1)} %), ${r.bonds.toFixed(1)} rebonds`); }

@@ -55,6 +55,44 @@ Chute de 100 m à 30 m, air calme, plein soleil : ailes (moyenne) 20 s et +19 J 
 
 Sécurité : 100 vols avec un pilotage au hasard et un vent jusqu'à 32 km/h, 0 choc, 0 panne, 100 retours. Trois fois 36 h seul, 0 choc.
 
+## Vol infini (`infini/` et version « Vol infini » du sandbox)
+
+![Vol infini](images/infini.jpg)
+
+Tout est calculé ou simulé. Rien n'a volé.
+
+**L'idée qui débloque tout** : ce qui empêche un petit drone de voler toujours, c'est le poids de la batterie pour la nuit. Elle reste donc au sol. Le drone vole libre quand le soleil et le vent le portent. Sinon, il attrape en vol un fil de 0,2 mm au bout d'un mât de 2,5 m, et la base le nourrit. Quand le vent dépasse environ 29 km/h, ses hélices font éolienne et c'est lui qui charge la base.
+
+**Le drone** (HYP) : 86 g, ailes de 56 cm (300 cm², pliées en deux de plus), batterie au silicium 10 g, bras qui basculent, électronique 0,25 W.
+
+**Le fil** (HYP) : âme en Dyneema 0,08 mm et deux conducteurs 0,08 mm, casse vers 9 N, 36 à 60 m. Pertes calculées (`fil.js`) : à 120 V il ne rend que 55 à 73 %, à 200 V 80 à 84 %. Il faut donc 200 V.
+
+Puissance au drone, au fil, de nuit, pire de 3 vols (`essai_fil.js`, vent à 10 m du sol) :
+
+| Vent (km/h) | 0 | 7 | 14 | 18 | 25 | 29 | 36 | 47 | 54 |
+|---|---|---|---|---|---|---|---|---|---|
+| Watts (+ = il en fabrique) | -4,5 | -4,8 | -4,1 | -3,8 | -4,6 | +0,7 | +2,8 | +6,5 | +10,2 |
+
+**Seul pendant des jours, météo inventée changeante** (`sandbox/infini.js`, base 300 Wh et 60 W) : 27 jours simulés en 10 essais, 0 pose, 0 choc.
+
+**Une année de vraie météo** (`annee.js`, relevés horaires 2025 d'Environnement Canada, toujours au fil) :
+
+| Station | Plus long vol sans se poser | En l'air | Base qu'il faut |
+|---|---|---|---|
+| Îles-de-la-Madeleine | 106 jours | 96 % | 600 Wh + 100 W |
+| Sherbrooke | 115 jours | 98 % | 1 kWh + 200 W |
+| Sept-Îles | 202 jours | 97 % | 1 kWh + 200 W |
+
+Sur une prise de courant : mêmes durées, 20 à 42 kWh par an. Ce qui le force à se poser : le givre surtout (compté large : toute précipitation entre -6 et 0 °C), puis l'orage et le vent de plus de 54 km/h. Le soleil est calculé d'après sa hauteur et le ciel observé, pas mesuré ; à 70 % de ce soleil, 1 kWh + 200 W suffit encore.
+
+**La cavité et la bulle (sonoluminescence)** : simulée dans `bulle.js` (Keller-Miksis). La bulle de 4,5 µm gonfle à 39 µm, s'écrase à 0,85 µm et atteint environ 21 900 K, plus chaud que la surface du Soleil. Mais un écrasement ne contient que 24,5 nJ et 0,0065 % sort en lumière. Une cavité parfaite ne perd rien, mais ne rend jamais plus que le son qu'on y met : pour nourrir le drone il faudrait 169 millions de bulles et 110 kW de son.
+
+**Ce que l'idée donne quand on y met de la lumière** (`cavite.js`) : au bout d'une fibre de verre, une boîte miroir de 6 mm garde la lumière jusqu'à ce que la cellule l'avale : 96 à 99 % captée, contre 70 % pour une cellule nue. Chaîne complète 26 % au lieu de 19 %. Fil sans électricité, 23 % moins de traînée. Prix à payer : 80 à 125 kWh par an, prise de courant obligatoire en hiver, le drone ne peut plus renvoyer d'énergie, et laser de classe 4 si la fibre casse (coupure automatique obligatoire).
+
+**Écarté, avec les chiffres** : bulles comme source, brûleur miniature (2,5 % démontré), vol électrostatique des araignées (environ 2400 fois trop faible), laser à l'air libre (dangereux pour les yeux), ballon (52 cm de diamètre).
+
+**Limites** : le vol libre et l'accrochage au mât sont simulés sans arbres ni oiseaux. 200 V dans un fil fin : il faut une limite de courant et une coupure si l'isolant est abîmé. Usure des moteurs non simulée : 200 jours font 4800 h, bien plus qu'un petit moteur courant. Tension du fil : pointes jusqu'à 9 N par vent moyen, à la limite de la casse. Foudre : il faut descendre avant l'orage.
+
 ## Limites
 
 - Sandbox : le terrain, le vent et les colonnes d'air sont inventés et réguliers ; le vrai vent change. Pas d'obstacles : il ne voit pas les arbres. Le dépassement du plafond va jusqu'à 136 m au-dessus du sol.
