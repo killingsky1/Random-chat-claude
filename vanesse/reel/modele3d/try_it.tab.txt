@@ -1,0 +1,194 @@
+{
+ "title": "Try it",
+ "about": "Lancer simulé, pas un vrai vol",
+ "show": "world",
+ "format": "2.118",
+ "physics": 6,
+ "result": "simulated",
+ "floor": {
+  "material": "floorboards"
+ },
+ "place": {
+  "sky": "daylight",
+  "walls": {
+   "x": [
+    -2300,
+    8200
+   ],
+   "y": [
+    -3600,
+    1500
+   ],
+   "high": 2600,
+   "material": "plaster",
+   "color": "#dfe6de"
+  }
+ },
+ "air": {},
+ "materials": {
+  "Carton 65 lb": {
+   "like": "paper"
+  },
+  "Encre de feutre": {
+   "like": "paper"
+  },
+  "Acier plaqué": {
+   "like": "steel"
+  }
+ },
+ "design": {
+  "at": [
+   -1100,
+   0,
+   "h"
+  ],
+  "turn": [
+   0,
+   "6",
+   "90"
+  ]
+ },
+ "grips": {
+  "design": {
+   "kind": "pinch",
+   "at": [
+    0,
+    -42,
+    -15
+   ],
+   "from": [
+    0,
+    0.35,
+    -1
+   ],
+   "thumb": [
+    1,
+    0,
+    0
+   ]
+  }
+ },
+ "props": {
+  "sofa": {
+   "model": "sofa",
+   "at": [
+    700,
+    1050,
+    0
+   ]
+  },
+  "plante": {
+   "model": "plant",
+   "at": [
+    2100,
+    1150,
+    0
+   ]
+  },
+  "fenetre": {
+   "model": "window",
+   "at": [
+    2700,
+    1500,
+    0
+   ]
+  },
+  "livres": {
+   "model": "bookcase",
+   "at": [
+    4300,
+    1500,
+    0
+   ]
+  },
+  "fenetre2": {
+   "model": "window",
+   "at": [
+    6000,
+    1500,
+    0
+   ]
+  },
+  "fauteuil": {
+   "model": "armchair",
+   "at": [
+    7300,
+    900,
+    0
+   ]
+  }
+ },
+ "camera": {
+  "from": [
+   -12,
+   12
+  ],
+  "at": [
+   "design",
+   0,
+   0,
+   -40
+  ],
+  "span": 1000
+ },
+ "scenes": [
+  {
+   "title": "Le lancer",
+   "seconds": 4,
+   "sliders": [
+    {
+     "name": "Hauteur",
+     "id": "h",
+     "range": [
+      "1 m",
+      "2 m"
+     ],
+     "value": "1.5 m",
+     "step": "0.1 m",
+     "shownAs": "length (m)"
+    },
+    {
+     "name": "Élan",
+     "id": "v",
+     "range": [
+      "3 m/s",
+      "5 m/s"
+     ],
+     "value": "4 m/s",
+     "step": "0.2 m/s",
+     "shownAs": "speed (m/s)"
+    }
+   ],
+   "steps": [
+    {
+     "t": 0,
+     "for": "2 * 450 mm / v",
+     "carry": "design",
+     "to": [
+      -650,
+      0,
+      "h - 50"
+     ],
+     "turn": [
+      0,
+      6,
+      90
+     ],
+     "throw": true,
+     "button": "Lance",
+     "restarts": true
+    }
+   ],
+   "readouts": [
+    {
+     "name": "Distance",
+     "travel": "design"
+    },
+    {
+     "name": "Vitesse",
+     "speed": "design"
+    }
+   ]
+  }
+ ]
+}

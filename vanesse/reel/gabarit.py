@@ -14,9 +14,9 @@ def aire(P): x, y = P[:, 0], P[:, 1]; k = x * np.roll(y, -1) - np.roll(x, -1) * 
 def corps_plat():      # corps à plat : u = x, v = distance au pli du fond ; renvoie le contour complet et les plis des pattes
     c = CORPS; h = [(c["av"] - 7, 0), (c["av"], 7), (c["av"], c["cote"] - 7), (c["av"] - 7, c["cote"]), (c["pa"], c["cote"]), (c["pa"] - 3, c["cote"] + c["patte"] - .4), (c["ar"] + 4, c["cote_ar"] + c["patte"]), (c["ar"], c["cote_ar"] + 2), (c["ar"], 0)]
     return h, [(c["pa"], c["cote"]), (c["ar"], c["cote_ar"])]
-def tout():
+def tout():      # « + 1.8 » : le corps est penché sous l'aile, écart mesuré sur le modèle 3D
     d = demi_aile(); aile = np.vstack([d, (d * [1, -1])[::-1][1:-1]]); S, xa = aire(aile); ma = S * GSM / 1e6; h, pl = corps_plat(); Sc, xc = aire(np.array(h)); mc = 2 * Sc * GSM / 1e6; colle = .15; M = ma + mc + colle + PIECE["g"]
-    xp = (M * CG - ma * xa - mc * xc - colle * 10) / PIECE["g"]; return dict(aile=aile.round(2).tolist(), demi=d.round(2).tolist(), S=S, xa=xa, m_aile=ma, m_corps=mc, xc=xc, m_colle=colle, M=M, x_piece=xp, CG=CG, appui_y=40, corps=CORPS, corps_plat=h, plis_pattes=pl, piece=PIECE, gsm=GSM, pli_x=PLI_X, diedre=DIEDRE)
+    xp = (M * CG - ma * xa - mc * xc - colle * 10) / PIECE["g"] + 1.8; return dict(aile=aile.round(2).tolist(), demi=d.round(2).tolist(), S=S, xa=xa, m_aile=ma, m_corps=mc, xc=xc, m_colle=colle, M=M, x_piece=xp, CG=CG, appui_y=40, corps=CORPS, corps_plat=h, plis_pattes=pl, piece=PIECE, gsm=GSM, pli_x=PLI_X, diedre=DIEDRE)
 def contour(y):      # avant et arrière de la feuille à la distance y (pour vlm.py et lance.py)
     D = getattr(contour, "D", None)
     if D is None: D = contour.D = demi_aile()

@@ -1,0 +1,25 @@
+partdown 2
+part "Corps" {
+  material "Carton 65 lb" (density: 0.000765 g/mm3)
+  color "#f4b06c"
+  made by papercraft
+
+  param t: length = 0.23 "Épaisseur du carton"
+  param v: angle = 13.4 in 8..18 "Angle de chaque aile"
+
+  // Un côté et sa patte à coller sous l'aile : haut au nez, mince à la queue.
+  let profil = [[-77, 1], [-84, 6.544], [-84, 14.544], [-77, 21.544], [-26, 21.544], [56, 9.544], [56, 1]]
+  sketch plan_droit on yz(1 - t / 2) { cote = polygon(profil) }
+  cote_droit = extrude(plan_droit, t)
+  patte_droite = flange(cote_droit.side(cote.edge[4]), flat: 7.6, angle: 90 deg - v, radius: 0.05, miter: [13 deg, 30 deg])
+
+  // L'autre côté est pareil. La pièce se glisse entre les deux.
+  autre_cote = mirror(cote_droit + patte_droite, across: yz)
+
+  // Le fond, là où la bande est pliée en deux.
+  sketch rond on xz(77) { bande = path([-1 - t / 2, 1.115], arc([1 + t / 2, 1.115], center: [0, 1.115], way: ccw), line([1 - t / 2, 1.115]), arc([-1 + t / 2, 1.115], center: [0, 1.115], way: cw)) }
+  fond = extrude(rond, 133, down: true)
+
+  frame dessus = place(origin: [0, -26, 21.6742], z: [0, 12, 82], x: [1, 0, 0])
+  frame poche = place(origin: [0, -70.42, 11.65], z: [1, 0, 0], x: [0, 1, 0])
+}

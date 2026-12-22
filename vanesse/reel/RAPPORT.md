@@ -41,7 +41,12 @@ La pile prend la place du 5 ¢ (4,15 g contre 3,95 g). Planeur à moteur : 12 g,
 Ce qui n'existe pas encore en magasin : des cellules solaires à 60 g/m². La version « infinie » attend ça ; la version à pile, non.
 
 ## Erreurs trouvées et corrigées en route
-Calcul d'équilibre faux quatre fois (tourbillons qui traversent le pli, points mal placés, seuil trop grand, bout d'aile inversé), réglé avant le dessin. Patron : appuis d'équilibre au ras du bord, nez trop court, angle impossible à régler une fois collé.
+Calcul d'équilibre faux quatre fois (tourbillons qui traversent le pli, points mal placés, seuil trop grand, bout d'aile inversé), réglé avant le dessin. Patron : appuis d'équilibre au ras du bord, nez trop court, angle impossible à régler une fois collé. Trouvés ensuite par le modèle 3D : il manquait une fente de 11 mm derrière, au milieu (sinon le pli en V et le pli arrière se bloquent) ; pas de colle derrière le pli arrière ; pièce avancée de 1,8 mm, parce que le corps penche sous l'aile.
+
+## Page 3D
+« Vanesse 1, le vrai papillon en carton » : le modèle, le montage pas à pas, un lancer simulé et l'onglet « Mesure ton vol » qui donne le verdict. Le modèle ne montre aucune pièce qui se touche mal. La page n'a pas été vue sur un vrai iPhone.
+
+![Le modèle](modele.png)
 
 ## Fichiers
 `PATRON.pdf` (page 1 à couper, page 2 montage et mesures), `gabarit.py` et `gabarit.json` (la forme), `vlm.py`, `lance.py`, `patron.py`.

@@ -1,0 +1,155 @@
+{
+ "title": "Build it",
+ "about": "Ciseaux, colle et une pièce de 5 ¢",
+ "show": "build",
+ "format": "2.118",
+ "made": {
+  "decor.part": "none"
+ },
+ "uncolored": [
+  "corps.part"
+ ],
+ "buy": [
+  {
+   "name": "Carton 65 lb (176 g/m²), format lettre",
+   "note": "Cartonnette de scrapbooking ou chemise de classement mince.",
+   "count": 1
+  },
+  {
+   "name": "Bâton de colle"
+  },
+  {
+   "name": "Ruban adhésif"
+  },
+  {
+   "name": "Pièce de 25 ¢, comme cale",
+   "note": "Elle ne reste pas dans le papillon.",
+   "count": 2
+  }
+ ],
+ "tools": [
+  "Ciseaux",
+  "Règle",
+  "Stylo vide, pour marquer les plis"
+ ],
+ "making": [
+  {
+   "parts": [
+    "aile.part"
+   ],
+   "steps": [
+    {
+     "title": "Découpe l'aile",
+     "note": "Imprime le patron PDF directement sur le carton, à 100 %, ou trace autour d'une copie en papier. Ne colle pas la feuille dessus : trop lourd. Au milieu, derrière, donne un petit coup de ciseaux jusqu'au pli arrière.",
+     "by": "cut",
+     "with": "scissors"
+    },
+    {
+     "title": "Marque les plis",
+     "note": "Règle et stylo vide : le pli du milieu, puis le pli arrière en travers. Le décor au feutre est facultatif ; fais-le à plat.",
+     "mark": true
+    },
+    {
+     "title": "Plie l'aile en V",
+     "note": "Seulement le pli du milieu, vers le haut. L'arrière se relève à la fin.",
+     "by": "bend",
+     "with": "hand"
+    }
+   ]
+  },
+  {
+   "parts": [
+    "corps.part"
+   ],
+   "steps": [
+    {
+     "title": "Découpe le corps",
+     "note": "Même carton, coupes droites. Marque les 3 plis au stylo vide.",
+     "by": "cut",
+     "with": "scissors"
+    },
+    {
+     "title": "Plie le corps en deux",
+     "note": "Le pli du fond d'abord, puis les deux pattes vers l'extérieur.",
+     "by": "bend",
+     "with": "hand"
+    }
+   ]
+  }
+ ],
+ "steps": [
+  {
+   "title": "Glisse la pièce de 5 ¢ dans le nez",
+   "note": "Tout à l'avant, à 3 mm du bout. Un seul bout de ruban : elle doit encore pouvoir bouger.",
+   "moves": [
+    {
+     "on": "corps",
+     "up": "+z"
+    },
+    {
+     "add": "piece",
+     "on": "corps",
+     "from": [
+      0,
+      0.145,
+      0.99
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Pose l'aile à l'envers sur les 25 ¢",
+   "note": "Les bouts d'aile touchent la table. Glisse deux 25 ¢ debout sous le pli du milieu, un devant, un derrière : le milieu est à 24 mm.",
+   "show": [
+    "aile"
+   ]
+  },
+  {
+   "title": "Colle le corps sous l'aile",
+   "note": "Toujours à l'envers. Les pattes le long du pli, leur avant au bord avant de l'aile. Pas de colle derrière le pli arrière. Laisse sécher 5 minutes.",
+   "mark": {
+    "parts": [
+     "corps"
+    ],
+    "on": "aile",
+    "from": "-z"
+   },
+   "moves": [
+    {
+     "add": "aile",
+     "on": "corps",
+     "up": "-z",
+     "from": "+z",
+     "glue": true
+    }
+   ]
+  },
+  {
+   "title": "Retourne et relève l'arrière de 3 mm",
+   "note": "Mesure au bout des petites queues, pareil des deux côtés.",
+   "moves": [
+    {
+     "on": "aile",
+     "up": "+z"
+    },
+    {
+     "add": "decor",
+     "on": "aile",
+     "from": "+z"
+    }
+   ]
+  },
+  {
+   "title": "Équilibre sur deux doigts",
+   "note": "Un doigt sous chaque aile, à 80 mm devant le pli arrière et à 40 mm du milieu (marques vertes du patron). Il penche du nez ? Recule la pièce. De la queue ? Avance-la. Quand il reste à plat, bloque-la au ruban."
+  },
+  {
+   "title": "Fais le premier vol",
+   "note": "Pince le corps juste derrière la pièce, nez un peu vers le bas, pousse doucement. Jamais vers quelqu'un. Il cabre et s'arrête ? Baisse l'arrière de 1 mm. Il pique ? Monte-le de 1 mm. Il tourne ? Rends les deux ailes pareilles."
+  },
+  {
+   "title": "Mesure ton vol",
+   "note": "5 lancers à 1 m de haut et 5 à 2 m. Note la distance et le temps, garde ceux du milieu, puis ouvre l'onglet Mesure ton vol."
+  }
+ ]
+}

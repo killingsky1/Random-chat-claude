@@ -1,0 +1,30 @@
+partdown 2
+part "Aile" {
+  material "Carton 65 lb" (density: 0.000765 g/mm3)
+  color "#ee8a3a"
+  made by cut then fold
+
+  param t: length = 0.23 "Épaisseur du carton"
+  param v: angle = 13.4 in 8..18 "Angle de chaque aile"
+  param pli: angle = 5 in 1..9 "Pli arrière"
+  let bas = -t / 2 / cos(v)
+
+  // La feuille, pliée en V au milieu.
+  sketch plan_droit on place(origin: [0, 0, bas], z: [-sin(v), 0, cos(v)], x: [cos(v), 0, sin(v)]) { moitie = polygon([[0, -62], [112, -62], [112, 50], [0.7, 50], [0.7, 48.5], [0, 48.5]]) }
+  droite = extrude(plan_droit, t)
+  sketch plan_gauche on place(origin: [0, 0, bas], z: [sin(v), 0, cos(v)], x: [cos(v), 0, -sin(v)]) { moitie = polygon([[0, -62], [0, 48.5], [-0.7, 48.5], [-0.7, 50], [-112, 50], [-112, -62]]) }
+  gauche = extrude(plan_gauche, t)
+
+  // Les deux volets arrière, séparés par un petit coup de ciseaux : ils règlent le vol.
+  volet_droit = flange(droite.side(moitie.edge[2]), flat: 42, angle: pli, radius: 0.1, miter: [0 deg, 1.5 deg])
+  volet_gauche = flange(gauche.side(moitie.edge[3]), flat: 42, angle: pli, radius: 0.1, miter: [1.5 deg, 0 deg])
+
+  // Le contour du papillon, vu de dessus.
+  sketch contour on xy {
+    papillon = path([0, -27], spline([[11.416, -30.128], [21.472, -36.746], [31.833, -42.85], [42.542, -48.277], [53.67, -52.724], [65.212, -55.821], [77.105, -56.371], [88.217, -52.317], [95.457, -42.718], [97.213, -30.715], [93.76, -19.019], [87.59, -8.538], [78.789, -0.335], [68.094, 5]]), spline([[75.205, 9.414], [80.218, 16.251], [82.731, 24.378], [82.328, 32.919], [79.718, 41.047], [75.201, 48.244], [69.334, 54.317], [62.388, 59.054], [55.357, 63.672], [49.657, 69.81], [45.99, 77.487], [40.944, 84.251], [33.525, 83.355], [29.304, 76.044], [23.231, 70.363], [15.706, 66.652], [8.032, 63.282], [0, 60.958]]), spline([[-8.032, 63.282], [-15.706, 66.652], [-23.231, 70.363], [-29.304, 76.044], [-33.525, 83.355], [-40.944, 84.251], [-45.99, 77.487], [-49.657, 69.81], [-55.357, 63.672], [-62.388, 59.054], [-69.334, 54.317], [-75.201, 48.244], [-79.718, 41.047], [-82.328, 32.919], [-82.731, 24.378], [-80.218, 16.251], [-75.205, 9.414], [-68.094, 5]]), spline([[-78.789, -0.335], [-87.59, -8.538], [-93.76, -19.019], [-97.213, -30.715], [-95.457, -42.718], [-88.217, -52.317], [-77.105, -56.371], [-65.212, -55.821], [-53.67, -52.724], [-42.542, -48.277], [-31.833, -42.85], [-21.472, -36.746], [-11.416, -30.128], [0, -27]]))
+  }
+  decoupe = cut(contour, outside: true)
+
+  frame dessus = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame dessous = place(origin: [0, -26, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

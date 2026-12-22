@@ -1,0 +1,11 @@
+partdown 2
+assembly "Vanesse 1" {
+  use aile = part("aile.part")
+  use corps = part("corps.part", v: aile.v)
+  use piece = part("piece.part")
+  use decor = part("decor.part", v: aile.v, pli: aile.pli)
+  // La queue du corps suit le pli du milieu de l'aile, le nez dépasse devant.
+  joint collage = fixed(aile.dessous, corps.dessus, same_way: true)
+  joint feutre = fixed(aile.dessus, decor.base, same_way: true)
+  joint nez = fixed(corps.poche, piece.centre, same_way: true)
+}

@@ -1,0 +1,15 @@
+partdown 2
+part "Pièce de 5 ¢" {
+  material "Acier plaqué" (density: 0.007 g/mm3)
+  color "#c3c8ce"
+  mass 3.95 g
+  bought
+  designation "Pièce de 5 ¢ canadienne (3,95 g)"
+
+  sketch rond on xy(-0.88) { disque = circle(d: 21.2) }
+  disque = extrude(rond, 1.76)
+  // Le listel, le petit bord relevé.
+  sketch plan_creux on disque.top { creux = circle(d: 19) }
+  creux_dessus = cut(plan_creux, depth: 0.12)
+  frame centre = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}
