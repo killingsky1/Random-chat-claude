@@ -1,0 +1,7 @@
+/* L'évolution en ligne de commande : des milliers de drones vivent l'année 2025. node evolution.js graine [sortie.json] [libre|record] [mieux|grand]
+   mieux : meilleurs matériaux achetables (HYP) ; grand : sans la limite de la main */
+const fs = require('fs'), C = require('./corps.js'), M = C.decode(require('../sandbox/annee.js')), [, , g = '1', sortie, but, tech] = process.argv;
+if (tech) Object.assign(C.TECH, { eb: 1.43, pv: 0.29, mpv: 0.30 }); if (tech === 'grand') { C.TECH.libre = true; C.GENES.b[1] = 2.5; C.GENES.S[1] = 0.45; C.GENES.bat[1] = 0.25; C.GENES.r[1] = 0.12; }
+const dit = (nom, x) => { const d = x.d, v = C.mieux(d); console.log(`${nom.padEnd(16)} ${(d.m * 1000).toFixed(0)} g, ailes ${(d.b * 100).toFixed(0)} cm / ${(d.S * 1e4).toFixed(0)} cm2 (${d.plis} plis), cellules ${(100 * d.cov).toFixed(0)} %, batterie ${(d.bat * 1e3).toFixed(0)} g, hélice ${(d.r * 2000).toFixed(0)} mm | vole avec ${v.elec.toFixed(2)} W à ${(v.V * 3.6).toFixed(0)} km/h, finesse ${v.finesse.toFixed(1)}, sur place ${C.stat(d).toFixed(1)} W | libre ${x.v.map(q => q.libre.toFixed(0) + ' % (' + q.rec + ' h)').join(', ')}`); };
+if (g === '1') for (const n in C.CONNUS) { const x = C.note(C.CONNUS[n], M); x.d ? dit(n, x) : console.log(n, 'hors règle'); }
+let e; for (e of C.evolution({ M, graine: +g, record: but === 'record' })); dit(`évolué ${g} (${e.essais})`, e.m); if (sortie) fs.writeFileSync(sortie, JSON.stringify(e.m.g));

@@ -65,13 +65,13 @@ Tout est calculé ou simulé. Rien n'a volé.
 
 **Le drone** (HYP) : 86 g, ailes de 56 cm (300 cm², pliées en deux de plus), batterie au silicium 10 g, bras qui basculent, électronique 0,25 W.
 
-**Le fil** (HYP) : âme en Dyneema 0,08 mm et deux conducteurs 0,08 mm, casse vers 9 N, 36 à 60 m. Pertes calculées (`fil.js`) : à 120 V il ne rend que 55 à 73 %, à 200 V 80 à 84 %. Il faut donc 200 V.
+**Le fil** (HYP) : âme en Dyneema 0,11 mm (grossie depuis, elle était à 0,08 mm) et deux conducteurs 0,08 mm, casse vers 17 N, 36 à 60 m. Pertes calculées (`fil.js`) : à 120 V il ne rend que 55 à 73 %, à 200 V 80 à 84 %. Il faut donc 200 V.
 
 Puissance au drone, au fil, de nuit, pire de 3 vols (`essai_fil.js`, vent à 10 m du sol) :
 
 | Vent (km/h) | 0 | 7 | 14 | 18 | 25 | 29 | 36 | 47 | 54 |
 |---|---|---|---|---|---|---|---|---|---|
-| Watts (+ = il en fabrique) | -4,5 | -4,8 | -4,1 | -3,8 | -4,6 | +0,7 | +2,8 | +6,5 | +10,2 |
+| Watts (+ = il en fabrique) | -4,6 | -4,9 | -4,2 | -4,0 | -4,8 | +0,6 | +2,7 | +6,5 | +10,1 |
 
 **Seul pendant des jours, météo inventée changeante** (`sandbox/infini.js`, base 300 Wh et 60 W) : 27 jours simulés en 10 essais, 0 pose, 0 choc.
 
@@ -91,7 +91,48 @@ Sur une prise de courant : mêmes durées, 20 à 42 kWh par an. Ce qui le force 
 
 **Écarté, avec les chiffres** : bulles comme source, brûleur miniature (2,5 % démontré), vol électrostatique des araignées (environ 2400 fois trop faible), laser à l'air libre (dangereux pour les yeux), ballon (52 cm de diamètre).
 
-**Limites** : le vol libre et l'accrochage au mât sont simulés sans arbres ni oiseaux. 200 V dans un fil fin : il faut une limite de courant et une coupure si l'isolant est abîmé. Usure des moteurs non simulée : 200 jours font 4800 h, bien plus qu'un petit moteur courant. Tension du fil : pointes jusqu'à 9 N par vent moyen, à la limite de la casse. Foudre : il faut descendre avant l'orage.
+**Limites** : le vol libre et l'accrochage au mât sont simulés sans arbres ni oiseaux. 200 V dans un fil fin : il faut une limite de courant et une coupure si l'isolant est abîmé. Usure des moteurs non simulée : 200 jours font 4800 h, bien plus qu'un petit moteur courant. Tension du fil : pointes vers 10 N, casse vers 17 N (HYP). Foudre : il faut descendre avant l'orage.
+
+## Plus loin (`plusloin/` et version « Évolué » du sandbox)
+
+![Évolution et relais](images/evolution.jpg)
+
+Tout est calculé ou simulé. Rien n'a volé.
+
+**Le relais** (`sandbox/relais.js`) : deux drones, deux mâts à 115 m. L'un patrouille libre, l'autre se recharge en volant au fil, puis ils échangent. Aucun ne se pose.
+
+| Météo | Au moins un drone libre | Base, pour les deux |
+|---|---|---|
+| 1 jour, vent constant 11 km/h | 100 % | 107 Wh/jour |
+| 1 jour, vent constant 18 km/h | 100 % (nuit 99 %) | 123 Wh/jour |
+| 1 jour changeant, sans grand vent | 99 % (nuit 98 %) | 93 Wh/jour |
+| 1 jour changeant, 25 à 32 km/h le soir | 40 % (nuit 13 %) | 11 Wh/jour |
+| 3 jours changeants, 3 essais | 56, 66 et 92 % | 27, 25 et 101 Wh/jour |
+
+Dans les 7 essais : 0 pose, 0 choc, 0 batterie vide, écart minimum entre les deux 36 m. Au-delà d'environ 27 km/h au fil, les deux restent au fil : le vent les porte et la base ne donne presque rien.
+
+**L'évolution du corps** (`sandbox/evolue.js`, `plusloin/evolution.js`) : environ 10 000 drones par lignée vivent l'année réelle 2025 à trois stations. Gènes : envergure, surface, cellules, batterie, hélices, épaisseur. Règle : replié, il tient dans une main. 6 lignées sur 6 donnent le même corps, qu'elles partent du hasard ou du premier drone.
+
+| | Premier | Vol infini | Évolué |
+|---|---|---|---|
+| Masse, envergure | 89 g, 30 cm | 90 g, 56 cm | 86 g, 60 cm |
+| Batterie | 25 g | 10 g | 8 g |
+| Puissance en vol calme | 5,9 W | 3,1 W | 2,4 W |
+| Part de l'année en vol libre (Îles-de-la-Madeleine, Sherbrooke, Sept-Îles) | 34, 37, 38 % | 65, 74, 76 % | 67, 80, 83 % |
+
+« Vol libre » : il se recharge au fil entre deux vols. Ce n'est pas le soleil seul. Contrôle dans le moteur de vol, de nuit, vent 11 km/h : vols de 47 min, soit 75 % du temps utile, contre 77 % prévu en moyenne. La puissance mesurée y est de 2,5 à 3,2 W, un peu plus que prévu. L'évolution améliore nettement le premier concept, mais seulement un peu « Vol infini ».
+
+**Un défaut trouvé en chemin** : ailes ouvertes, le pilote faisait des montagnes russes (vitesse de 0 à 12 m/s) et décrochait 11 à 15 % du temps dans le vent. Un amortisseur de tangage ramène le décrochage à 0 %. « Vol infini » avait le même défaut, il est corrigé aussi. Une première règle d'évolution comptait mal les recharges et donnait un corps trop lourd (148 g) : elle est refaite.
+
+**Zéro pose dans l'année** (`abri.js`) : au lieu de se poser par givre ou orage, il peut attendre en vol sur place sous un toit, au pied du mât, nourri par le fil. 9,1 W au drone. Il faut 1,9 à 3,5 kWh par an et jusqu'à 236 Wh d'un coup, donc une prise de courant. Possible en énergie, déconseillé : se poser à l'abri ménage les moteurs, qui sont la vraie limite.
+
+**Essayé, limité** :
+
+- Deux drones liés par 160 m de fil, sans sol (`duo.js`, `duo_vol.js`, `voyage.js`) : l'un dans le vent fort, l'autre dans le vent faible. Ça marche les nuits très stables (0,4 W au lieu de 2,4 W à 11 km/h), mais ils dérivent avec le vent. Sur l'année réelle, aucun gain : 16 à 21 % en l'air, contre 18 à 22 % seul. La NASA a étudié l'idée pour de grands avions en haute altitude.
+- Le vol de l'albatros (`albatros.js`), derrière une crête : 34 % de moteur en moins à 22 km/h, 69 % à 29 km/h, 97 % à 36 km/h. Au ras de la mer : 6 à 11 %. Il dérive aussi de 7 à 18 km/h.
+- Le soleil seul, sans fil ni sol : record 12 h. Pas de vol de 24 h sous la météo du Québec à cette taille.
+
+**Limites** : l'année de l'évolution ignore la pente et l'air chaud (prudent), et le sandbox n'a ni arbres ni oiseaux. Les lois de masse, la finesse et la casse du fil sont des hypothèses. L'usure des moteurs n'est pas simulée.
 
 ## Limites
 
