@@ -161,7 +161,7 @@ def dense(st, n=60):
 
 THORAX = [(3.7, .50, .50, .05), (3.45, .80, .78, .05), (3.1, 1.06, 1.03, .05), (2.0, 1.46, 1.34, 0), (.5, 1.66, 1.5, 0), (-1.0, 1.6, 1.44, 0), (-2.2, 1.22, 1.12, .05), (-3.2, .72, .74, .1)]
 
-def ecailles(st, parent, rnd, pas=0.135, lon=0.25, lar=0.21, e=2.3, motif=None, nom="Ecailles corps"):
+def ecailles(st, parent, rnd, pas=0.135, lon=0.25, lar=0.21, e=2.3, motif=None, nom="Ecailles corps", fin=4):
     """Vraies écailles qui se chevauchent, posées en quinconce sur un corps lofté."""
     st = np.array(st); V, F, UV, C = [], [], [], []
     def P(x, a):
@@ -178,15 +178,16 @@ def ecailles(st, parent, rnd, pas=0.135, lon=0.25, lar=0.21, e=2.3, motif=None, 
             if no.dot(p - Vector((x, 0, 0))) < 0: no = -no
             ll = lon * rnd.uniform(.93, 1.07); tilt = rnd.uniform(.07, .10) * lon / .44; b = len(V)
             col = motif(p, a, rnd)
-            for i in range(5):
-                u = i / 4; la = lar / 2 * (1 - 0.95 * max(0, u - .45) ** 2 / .3025) if u > .45 else lar / 2 * (.8 + .2 * u / .45)
-                for j in range(5):
-                    v = (j - 2) / 2
+            q_ = fin + 1
+            for i in range(q_):
+                u = i / fin; la = lar / 2 * (1 - 0.95 * max(0, u - .45) ** 2 / .3025) if u > .45 else lar / 2 * (.8 + .2 * u / .45)
+                for j in range(q_):
+                    v = 2 * j / fin - 1
                     q = p + tx * (u * ll - .03) + ta * (v * la) + no * (.006 + tilt * u * .75 + .06 * lar * (1 - v * v) * (1 - u * .4))
                     V.append(q); UV.append((v * .5 + .5, u)); C.append((*col, 1))
-            for i in range(4):
-                for j in range(4):
-                    F.append((b + i * 5 + j, b + i * 5 + j + 1, b + (i + 1) * 5 + j + 1, b + (i + 1) * 5 + j))
+            for i in range(fin):
+                for j in range(fin):
+                    F.append((b + i * q_ + j, b + i * q_ + j + 1, b + (i + 1) * q_ + j + 1, b + (i + 1) * q_ + j))
         x -= pas; r += 1
     return objet(nom, V, F, mat_ecaille(), parent, UV, C)
 

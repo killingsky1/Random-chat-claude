@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Sandbox AESHNA</title>
+<meta name="claude:search" content="Simulateur 3D jouable d'un petit drone libellule à ailes solaires. Le drone vole seul au-dessus d'une falaise et d'un lac, tombe, ouvre ses ailes, plane, se recharge et apprend où l'air monte. On règle le vent, le soleil et l'aile, on le pilote soi-même, ou on lance son entraînement. Plein écran, téléphone et ordinateur.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;900&family=Red+Hat+Text:wght@400;600&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#072322;--pan:rgba(6,36,35,.86);--ink:#eef6f3;--mut:#a9c6bf;--acc:#ff8a45;--plus:#8fe08a;--l:rgba(200,230,222,.22)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--ink);font:15px/1.35 "Red Hat Text",system-ui,sans-serif;overscroll-behavior:none}
+canvas#vue{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+button{font:600 15px/1.1 "Red Hat Text",system-ui,sans-serif;color:var(--ink);background:none;border:1px solid var(--l);border-radius:10px;min-height:44px;padding:0 10px;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+button[aria-pressed=true]{border-color:var(--acc);color:var(--acc)}button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}button:disabled{opacity:.45}
+.b{font-family:"Red Hat Display",system-ui,sans-serif;font-weight:900}
+#haut{position:fixed;left:10px;right:10px;top:10px;display:flex;gap:10px;align-items:flex-start;pointer-events:none}#haut>*{pointer-events:auto}
+#etat{flex:1;max-width:440px;background:var(--pan);border:0;border-radius:14px;padding:10px 12px;text-align:start;font-weight:400;display:block}
+#nom{font-size:21px;line-height:1.1}#rai{color:var(--mut);font-size:14px;margin:3px 0 8px;min-height:2.7em}
+#bat{height:14px;border-radius:4px;background:rgba(255,255,255,.14);overflow:hidden;position:relative}#bat i{position:absolute;inset:0;width:50%;background:var(--plus)}#bat u{position:absolute;top:0;bottom:0;width:2px;background:var(--acc)}
+#ch{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;gap:4px 8px;margin-top:7px}#ch b{display:block;font-size:17px;white-space:nowrap;font-variant-numeric:tabular-nums}#ch span{font-size:13px;color:var(--mut)}
+#mini{width:96px;height:96px;padding:0;border-radius:14px;overflow:hidden;background:var(--pan);flex:none}#mini canvas{width:100%;height:100%;display:block}
+#bas{position:fixed;left:10px;right:10px;bottom:10px;display:grid;gap:8px;max-width:560px;margin:auto}
+.r{display:flex;gap:6px;background:var(--pan);border-radius:14px;padding:6px}.r button{flex:1 1 auto;padding:0 4px}#vit button{flex-basis:0}
+#act{display:none;gap:6px}#act button{flex:1;background:var(--pan)}
+.st{position:fixed;bottom:176px;width:128px;height:128px;border-radius:50%;background:rgba(6,36,35,.5);border:1px solid var(--l);touch-action:none;display:none}.st i{position:absolute;left:40px;top:40px;width:48px;height:48px;border-radius:50%;background:var(--acc);opacity:.9}.st span{position:absolute;left:0;right:0;top:-22px;text-align:center;font-size:13px;text-shadow:0 1px 4px #000}
+#sg{left:14px}#sd{right:14px}
+.man #act{display:flex}.man .st{display:block}
+.f{position:fixed;left:0;right:0;bottom:0;max-width:600px;max-height:78%;margin:auto;overflow:auto;background:#0a302f;border-radius:18px 18px 0 0;padding:16px 16px 22px;display:none;overscroll-behavior:contain}.f.on{display:block}
+.f h2{font:900 24px/1.1 "Red Hat Display",system-ui,sans-serif;margin:0 52px 6px 0}.f p{margin:0 0 12px;color:var(--mut)}.x{position:sticky;float:right;top:0;width:44px;background:#0a302f}
+label{display:grid;grid-template-columns:1fr auto;gap:0 10px;padding:8px 0;border-top:1px solid var(--l)}label output{font-weight:600;color:var(--acc)}label input{grid-column:1/-1;width:100%;height:32px;margin:0;accent-color:var(--acc)}
+.s{display:flex;gap:6px;padding:8px 0 12px}.s button{flex:1}
+.go{width:100%;border-color:var(--acc);color:var(--acc);min-height:50px;font-size:17px}
+#cmp{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}#cmp b{font-size:30px;display:block;line-height:1.1}#cmp div{border-top:3px solid var(--l);padding-top:8px}#cmp div+div{border-color:var(--acc)}
+.g{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:7px 0;border-top:1px solid var(--l)}.g b{white-space:nowrap}.g em{grid-column:1/-1;height:5px;background:rgba(255,255,255,.12);border-radius:3px;position:relative}.g em i{position:absolute;top:-3px;width:5px;height:11px;border-radius:2px;background:var(--mut)}.g em i+i{background:var(--acc)}
+#cour{width:100%;height:150px;display:block;margin:10px 0}
+#charge{position:fixed;inset:0;display:grid;place-content:center;text-align:center;background:var(--bg);padding:20px}#charge .b{font-size:44px}
+
+@media(max-height:560px){#rai{min-height:0}.st{bottom:120px}}
+@media(max-width:480px){#ch{gap:4px}#ch b{font-size:15px}#mini{width:88px;height:88px}}
+@media(max-width:359px){button{font-size:14px}.r{gap:4px;padding:5px}.r button{padding:0 1px}#haut{gap:6px;left:6px;right:6px}#etat{padding:9px}#nom{font-size:18px}#ch b{font-size:14px}#ch span{font-size:12px}#mini{width:66px;height:66px}}
+</style></head><body>
+<canvas id="vue"></canvas>
+<div id="haut"><button id="etat" aria-label="Voir le bilan d'énergie"><div id="nom" class="b">Perché</div><div id="rai"></div><div id="bat"><i></i><u></u></div>
+<div id="ch"><div><b id="c1"></b><span>batterie</span></div><div><b id="c2"></b><span>bilan</span></div><div><b id="c3"></b><span>hauteur</span></div><div><b id="c4"></b><span>vitesse</span></div></div></button>
+<button id="mini" aria-label="Voir la carte"><canvas width="200" height="200"></canvas></button></div>
+<div class="st" id="sg"><span>monter / tourner</span><i></i></div><div class="st" id="sd"><span>avancer / côté</span><i></i></div>
+<div id="bas"><button id="saute" class="go" style="display:none;background:var(--pan)">Passer la recharge</button>
+<div id="act"><button id="tombe">Tomber et ouvrir</button><button id="gene">Tomber aux hélices</button><button id="moteur">Moteurs</button></div>
+<div class="r" id="vit"><button data-v="0">Pause</button><button data-v="1">1×</button><button data-v="5">5×</button><button data-v="20">20×</button><button data-v="60">60×</button></div>
+<div class="r"><button id="pil">Piloter</button><button id="cam">Vue</button><button id="air">Air</button><button id="app">Apprendre</button><button id="met">Météo</button></div></div>
+<section class="f" id="fapp"><button class="x" aria-label="Fermer">✕</button><h2>Il apprend</h2><p>Il essaie 96 vols en accéléré, garde les meilleurs et recommence. Il retient aussi où l'air monte. Le résultat vaut pour la météo choisie.</p>
+<button class="go" id="train">Entraîner : 96 vols</button><canvas id="cour"></canvas><div id="cmp"></div><div id="regl"></div><div class="s"><button id="oubli">Tout oublier</button></div></section>
+<section class="f" id="fmet"><button class="x" aria-label="Fermer">✕</button><h2>Météo et drone</h2>
+<label>Vent<output></output><input type="range" id="vent" min="0" max="12" step="0.5"></label><label>D'où vient le vent<output></output><input type="range" id="dir" min="0" max="345" step="15"></label><label>Colonnes d'air chaud<output></output><input type="range" id="chaud" min="0" max="5" step="0.5"></label><label>Nuages<output></output><input type="range" id="nuages" min="0" max="1" step="0.1"></label><label>Heure<output></output><input type="range" id="heure" min="5" max="21" step="0.5"></label><label>Batterie<output></output><input type="range" id="batt" min="5" max="100" step="1"></label>
+<p style="margin:12px 0 0">Aile : personne n'a encore mesuré la vraie. La prudente freine comme une graine d'érable, la lisse est parfaite.</p><div class="s" id="aile"><button data-a="prudente">Prudente</button><button data-a="moyenne">Moyenne</button><button data-a="lisse">Lisse</button></div>
+<div class="s"><button id="rentre">Rentrer</button><button id="reset">Remettre au perchoir</button></div></section>
+<section class="f" id="fbil"><button class="x" aria-label="Fermer">✕</button><h2>Bilan d'énergie</h2><div id="bil"></div></section>
+<div id="charge"><div class="b">AESHNA</div><p id="cht">Chargement du drone…</p></div>
+<script src="three.min.js"></script><script src="GLTFLoader.js"></script><script src="sim.js"></script><script src="worker.js"></script><script src="drone3d.js"></script><script src="app.js"></script></body></html>

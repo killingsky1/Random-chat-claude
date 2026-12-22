@@ -29,7 +29,35 @@ Drone à caméra inspiré de la libellule. Il monte ailes pliées, se laisse tom
 | Recharge complète perché | 1 h 47 au plein soleil | calcul |
 | Recharge complète en vol | 2 h 44 au plein soleil, air montant de 2,4 à 3,4 m/s ou plus | calcul |
 
+## Sandbox (`sandbox/`)
+
+Page 3D : le drone vole seul, apprend, ou se pilote (manettes tactiles, flèches et W A S D). Pour l'ouvrir en local : `python3 -m http.server` dans `sandbox/`.
+
+- `sim.js` : physique, météo, réflexes, apprentissage. `app.js`, `drone3d.js`, `index.html`, `worker.js` : affichage et entraînement.
+- `drone.glb` : modèle léger, produit par `export_glb.py`. `three.min.js` et `GLTFLoader.js` : three.js 0.147, licence MIT.
+- Essais : `essais.js` (moteur contre `resultats.json`), `apprend.js`, `securite.js`, `journee.js`, `chutes.js`, tous avec `node`.
+
+Ce qu'il apprend : 8 réglages de pilotage et une carte de l'air qui monte. Ce qu'il n'apprend pas : les réflexes (sol, énergie pour rentrer, coucher du soleil, plafond, vent de plus de 32 km/h).
+
+Durée avant de rentrer, départ à 75 % de batterie, arrêt à 60 min, moyenne de 4 vols jamais vus :
+
+| Météo | Débutant | Après 96 vols |
+|---|---|---|
+| Réglages de départ (vent 25 km/h, air chaud) | 12 min, 6,8 W | 60 min, gagne 0,6 W |
+| Vent sur la falaise, sans air chaud | 10 min, 7,6 W | 60 min, gagne 0,7 W |
+| Air chaud, peu de vent | 24 min, 4,6 W | 47 min, 2,2 W |
+| Nuageux | 10 min, 8,3 W | 60 min, 0,4 W |
+| Aile prudente | 9 min, 8,6 W | 40 min, 2,5 W |
+| Vent de 31 km/h | 6 min, 8,4 W | 11 min, 5,5 W |
+| Air calme | 15 min, 6,8 W | 17 min, 6,0 W |
+
+Chute de 100 m à 30 m, air calme, plein soleil : ailes (moyenne) 20 s et +19 J nets ; hélices en génératrices 4,7 s et +8 J nets.
+
+Sécurité : 100 vols avec un pilotage au hasard et un vent jusqu'à 32 km/h, 0 choc, 0 panne, 100 retours. Trois fois 36 h seul, 0 choc.
+
 ## Limites
+
+- Sandbox : le terrain, le vent et les colonnes d'air sont inventés et réguliers ; le vrai vent change. Pas d'obstacles : il ne voit pas les arbres. Le dépassement du plafond va jusqu'à 136 m au-dessus du sol.
 
 - Aucun prototype : la finesse (3,0 à 4,2) est l'inconnue principale.
 - Non compté : effet des écailles, vent, vrillage des ailes, transition pendant l'ouverture, efforts dans les charnières.
