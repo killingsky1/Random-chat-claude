@@ -1,0 +1,3 @@
+/* vol doux : grands cercles, hauteur fixe. node croisiere.js poids.json */
+const M = require('./sandbox/modele.js'), P = require('./sandbox/pilote.js'), w = JSON.parse(require('fs').readFileSync(process.argv[2]));
+for (const c of [M.CHOIX, { ...M.CHOIX, bat: .0055 }]) { const d = M.corps(c); for (const [U, it] of [[0, .1], [2, .1], [3, .15]]) { const L = []; for (const V of [3.0, 3.3, 3.6, 4.0]) { let p = 0, dz = 0, t = 0; for (let k = 0; k < 6; k++) { const r = P.essai(d, w, U, 300 + k, 20, it, V); p += r.P / 6; dz += (r.v.p[2] - 12) / 6; t += r.tombe; } L.push(`V${V} ${(p * 1e3).toFixed(0)} mW dz ${dz.toFixed(1)}${t ? ' TOMBE ' + t : ''}`); } console.log(process.argv[2].slice(-9, -5), (d.m * 1e3).toFixed(1) + ' g, vent', U, L.join(' | ')); } }

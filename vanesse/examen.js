@@ -1,0 +1,4 @@
+/* node examen.js poids.json vents,... [turbulence] : 24 vols de 25 s par vent, jamais vus à l'entraînement */
+const M = require('./sandbox/modele.js'), P = require('./sandbox/pilote.js'), d = M.corps(M.CHOIX), w = JSON.parse(require('fs').readFileSync(process.argv[2])), it = +process.argv[4] || 0.2; const R = [];
+for (const U of process.argv[3].split(',').map(Number)) { let t = 0, p = 0, e = 0, n = 0; const N = 24; for (let k = 0; k < N; k++) { const r = P.essai(d, w, U, 5000 + k * 17, 25, it); t += r.tombe; e += r.env > 0; p += r.P; n += r.n; } R.push([U, +(p / N).toFixed(3)]); console.log(`${process.argv[2].slice(-9, -5)} ${(U * 3.6).toFixed(0)} km/h turb ${it} : tombés ${t}/${N}, retournés ${e}/${N}, ${(p / N * 1e3).toFixed(0)} mW, note ${(n / N).toFixed(1)} / 25`); }
+console.log(JSON.stringify(R));

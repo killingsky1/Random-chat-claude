@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Vanesse, le papillon solaire</title>
+<meta name="claude:search" content="Simulateur 3D d'un petit drone papillon de 8 grammes qui vit de la lumière. Il vole seul dans une clairière avec la météo réelle de 2025, se recharge en volant, s'abrite sous la pluie et dort la nuit. On peut le piloter, regarder par ses yeux, voir 32 drones apprendre à voler de zéro et explorer son année heure par heure.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@500;700;900&display=swap">
+<style>
+:root{color-scheme:light;--pan:#fff;--ink:#171a38;--mut:#565b7c;--acc:#c94a0b;--l:#d9dbe6;--soleil:#d4520f;--bleu:#2f6fb5;--vert:#1f9e77;--nuit:#c5c8d8}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;background:#bcd6ec;color:var(--ink);font:500 16px/1.35 Gabarito,system-ui,sans-serif;overscroll-behavior:none}
+#vue{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+button{font:inherit;font-size:15px;line-height:1.1;color:var(--ink);background:none;border:1.5px solid transparent;border-radius:10px;min-height:44px;padding:0 6px;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+button[aria-pressed=true]{border-color:var(--acc);color:var(--acc);font-weight:700}button:focus-visible,input:focus-visible,canvas:focus-visible{outline:3px solid var(--bleu);outline-offset:1px}button:disabled{opacity:.4}
+#haut{position:fixed;left:10px;right:10px;top:10px;display:flex;gap:8px;align-items:flex-start;pointer-events:none}
+#carte{flex:1;max-width:430px;background:var(--pan);border-radius:16px;padding:11px 13px 12px;pointer-events:auto}
+#rai{font-weight:700;font-size:18px;line-height:1.18;min-height:2.36em}#quand{color:var(--mut);font-size:14px;margin:4px 0 9px}
+#quand span{display:inline-block;margin-right:8px}#bat b{position:absolute;inset:0;padding:1px 8px;font-size:14px;line-height:20px;color:var(--ink)}#bat{position:relative;height:22px;border-radius:5px;background:#e9eaf1;overflow:hidden}#bat i{display:block;height:100%;width:50%;background:#7fd6b0}
+#flux{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 8px;margin-top:6px;font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}#flux b{font-weight:700}
+#yeux{position:relative;flex:none;width:112px;height:84px;border-radius:14px;border:2px solid #fff;padding:0;pointer-events:auto}#yeux canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:12px}
+#bas{position:fixed;left:10px;right:10px;bottom:10px;display:grid;gap:8px;max-width:520px;margin:auto}
+.r{display:flex;gap:4px;background:var(--pan);border-radius:14px;padding:5px}.r button{flex:1 1 0}
+#outils button{flex:1 1 auto}#bq{flex:0 0 44px!important;font-weight:900;font-size:20px;border-color:var(--l)}
+.go{border-color:var(--acc);color:var(--acc);font-weight:700;background:var(--pan)}
+#man{position:fixed;right:18px;bottom:134px;width:136px;height:136px;border-radius:50%;background:rgba(255,255,255,.5);border:2px solid #fff;touch-action:none;display:none}#man i{position:absolute;left:42px;top:42px;width:48px;height:48px;border-radius:50%;background:#fff;border:2px solid var(--acc);pointer-events:none}
+#aide{position:fixed;left:14px;bottom:134px;width:min(170px,42vw);background:var(--pan);border-radius:12px;padding:8px 10px;font-size:14px;display:none}
+.pil #man,.pil #aide{display:block}
+#ecole{display:none}.eco #ecole{display:block}.eco #vie,.eco #yeux,.eco #outils,.eco #vit{display:none}.eco #vite2,.eco #oute{display:flex}#vite2,#oute{display:none}
+#gen{font-weight:900;font-size:26px;line-height:1.05}#tom{font-size:16px;margin:2px 0 6px;font-weight:700}#exp{font-size:14px;color:var(--mut);margin-top:4px;min-height:2.7em}#courbe{display:block;width:100%;height:84px}
+.f{position:fixed;left:0;right:0;bottom:0;max-width:680px;max-height:84%;margin:auto;overflow:auto;background:var(--pan);border-radius:20px 20px 0 0;padding:16px 16px 20px;display:none;overscroll-behavior:contain}.f.on{display:block}
+.f h2{font-weight:900;font-size:27px;line-height:1.08;margin:4px 54px 4px 0}.f p{margin:0 0 12px;color:var(--mut);font-size:15px}.x{position:sticky;float:right;top:0;width:44px;background:var(--pan);border-color:var(--l);font-size:18px}
+.s{display:flex;gap:4px;margin:0 0 10px;border:1.5px solid var(--l);border-radius:12px;padding:3px}.s button{flex:1 1 0}
+#fq img{display:block;width:100%;height:auto;border-radius:14px;margin:0 0 10px}#ch3{display:grid;grid-template-columns:1fr 1fr;gap:12px}#ch3 b{display:block;font-weight:900;font-size:34px;line-height:1;color:var(--acc)}#ch3 span{font-size:15px;color:var(--mut)}dl{margin:0 0 14px}dt{font-weight:700}dd{margin:0 0 8px;color:var(--mut);font-size:15px}h3{font-size:15px;font-weight:700;margin:14px 0 5px}
+#tapis{display:block;width:100%;height:220px;touch-action:none;cursor:crosshair}
+#leg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;margin:8px 0}#leg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+#info{display:flex;gap:10px;align-items:center;justify-content:space-between;min-height:50px;font-size:15px}#info button{flex:none;padding:0 12px}
+#ch{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:2px 0 12px}#ch b{display:block;font-weight:900;font-size:34px;line-height:1}#ch span{font-size:14px;color:var(--mut)}
+#mois{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums;text-align:center;table-layout:fixed}#mois th{font-weight:500;color:var(--mut);padding:2px 0}#mois td{padding:2px 0;font-weight:700}
+label{display:grid;grid-template-columns:1fr auto;font-size:15px;margin-top:10px}label output{font-weight:700}label input{grid-column:1/-1;width:100%;height:40px;margin:0;accent-color:var(--acc)}
+#charge{position:fixed;inset:0;display:grid;place-content:center;text-align:center;background:#171a38;color:#fff;padding:20px}#charge b{font-weight:900;font-size:52px;line-height:1;color:#ff8a45}
+@media(max-width:359px){button{font-size:13.5px;padding:0 2px}#cam{min-width:44px}#rai{font-size:16px}#yeux{width:88px;height:66px}#flux,#quand{font-size:13px}#carte{padding:9px 10px}.f h2{font-size:24px}#mois{font-size:13px}#mois th{font-size:13px}}
+@media(max-height:520px){#rai{min-height:0}#man,#aide{bottom:70px}#bas{grid-template-columns:1fr 1fr;max-width:900px}#man{width:112px;height:112px}#man i{left:30px;top:30px}}
+</style></head><body>
+<canvas id="vue" aria-label="La clairière en trois dimensions"></canvas>
+<div id="haut"><div id="carte">
+<div id="vie"><div id="rai" role="status"></div><div id="quand"><span id="q1"></span> <span id="q2"></span></div><div id="bat" role="img" aria-label="Batterie"><i></i><b id="fb"></b></div><div id="flux"><span id="fs"></span><span id="fp"></span></div></div>
+<div id="ecole"><div id="gen"></div><div id="tom"></div><canvas id="courbe" aria-label="Drones tombés à chaque génération"></canvas><div id="exp"></div></div></div>
+<button id="yeux" aria-label="Voir par ses yeux"><canvas width="224" height="168"></canvas></button></div>
+<div id="aide">Glisse le rond pour tourner, monter et descendre.</div><div id="man"><i></i></div>
+<div id="bas"><div class="r" id="vit"><button id="bq" aria-label="Le concept">?</button><button data-v="0">Pause</button><button data-v="1">1×</button><button data-v="60">60×</button><button data-v="600">600×</button></div>
+<div class="r" id="outils"><button id="pil">Piloter</button><button id="cam">Vue</button><button id="bec">École</button><button id="ban">Année</button><button id="breg">Réglages</button></div>
+<div class="r" id="vite2"><button data-e="1">1×</button><button data-e="4">4×</button><button data-e="99">Le plus vite</button></div>
+<div class="r" id="oute"><button id="zero">De zéro</button><button id="donne">Lui donner</button><button id="sort">Sortir</button></div></div>
+<section class="f" id="fq" aria-label="Le concept"><button class="x" aria-label="Fermer">✕</button><h2>Un papillon de 8 grammes qui vit de la lumière</h2><p>Vanesse est un petit drone d’observation de 20 cm, ailes ouvertes. Pas de fil, pas de base, pas de prise.</p>
+<img src="vol.jpg" alt="Vanesse en vol au-dessus d’une prairie" loading="lazy" width="1600" height="1000">
+<div id="ch3"><div><b>3,0 W</b><span>reçus en plein soleil</span></div><div><b>0,2 W</b><span>dépensés pour voler</span></div></div>
+<h3>Pourquoi si petite</h3><p>Plus un engin est gros, plus chaque morceau d’aile doit porter lourd. À 8 grammes, la lumière donne jusqu’à 14 fois ce qu’il faut pour voler. Même un ciel gris suffit.</p>
+<h3>Ce que chaque animal lui donne</h3><dl><dt>Belle-dame</dt><dd>La taille, la forme et le grand voyage.</dd><dt>Écailles de papillon</dt><dd>Les cellules solaires sont posées en tuiles de 4 mm : l’aile plie sans les casser.</dd><dt>Papillon noir</dt><dd>De minuscules trous dans l’écaille avalent la lumière, surtout quand elle arrive de côté.</dd><dt>Libellule</dt><dd>Quatre ailes qui tournent chacune de leur côté : c’est son gouvernail contre les rafales.</dd><dt>Papillon de nuit</dt><dd>Un duvet garde la batterie au chaud l’hiver.</dd><dt>Martinet noir</dt><dd>Il reste 10 mois en l’air sans se poser. C’est le but à battre.</dd></dl>
+<img src="macro.jpg" alt="Gros plan : les yeux-caméras, le duvet et les cellules en écailles" loading="lazy" width="1200" height="750"><p>Deux yeux-caméras, trois petits capteurs d’horizon entre les deux, et des antennes qui sentent le vent.</p>
+<img src="pose.jpg" alt="Vanesse posée sur une branche, ailes refermées" loading="lazy" width="1200" height="900"><p>Sous la pluie et la nuit, elle se pose et referme ses ailes.</p>
+<h3>Ce qui n’est pas prouvé</h3><p>Elle n’existe qu’en calcul et en simulation. À vérifier en premier sur un banc : un moteur de 0,35 g à 35 % de rendement, et des cellules posées à 60 g/m². Elle ne vole pas sous la pluie ni au-dessus de 25 km/h de vent.</p></section>
+<section class="f" id="fan" aria-label="Son année"><button class="x" aria-label="Fermer">✕</button><h2 id="tan"></h2><p>Chaque colonne est un jour de 2025, chaque ligne une heure, avec le vent, la pluie et le soleil relevés cette heure-là. Touche un moment pour y aller.</p>
+<canvas id="tapis" tabindex="0" aria-label="Carte de l’année : jours de gauche à droite, heures de haut en bas"></canvas><div id="leg"><span><i style="background:var(--soleil)"></i>En vol</span><span><i style="background:var(--vert)"></i>Posée, se charge</span><span><i style="background:var(--bleu)"></i>À l’abri</span><span><i style="background:var(--nuit)"></i>Posée, nuit</span></div>
+<div id="info"><span></span><button class="go">Y aller</button></div><div id="ch"><div><b id="c1"></b><span>jours sur 365 où elle a volé</span></div><div><b id="c2"></b><span>plus long vol sans se poser</span></div></div>
+<h3>En l’air, par mois (%)</h3><table id="mois"></table></section>
+<section class="f" id="freg" aria-label="Réglages"><button class="x" aria-label="Fermer">✕</button><h2>Réglages</h2>
+<h3>Où elle vit</h3><div class="s" id="ville"><button data-k="sherbrooke">Sherbrooke</button><button data-k="septiles">Sept-Îles</button><button data-k="madeleine">Les Îles</button></div>
+<h3>Technologie</h3><div class="s" id="tech"><button data-k="prudent">Prudente</button><button data-k="vise">Visée</button><button data-k="audace">Audacieuse</button></div><p id="ttech"></p>
+<h3>Vent</h3><div class="s" id="vf"><button data-k="0">Le vrai de 2025</button><button data-k="1">Je le choisis</button></div><label id="lv">Vent<output></output><input type="range" id="vr" min="0" max="36" step="1" value="14"></label>
+<h3>Ciel</h3><div class="s" id="pf"><button data-k="0">Le vrai de 2025</button><button data-k="1">Faire pleuvoir</button></div>
+<h3>Cerveau</h3><p id="tcer"></p><div class="s"><button id="orig">Remettre le cerveau d’origine</button></div></section>
+<div id="charge"><b>Vanesse</b><p id="cht">On prépare la clairière…</p></div>
+<script src="three.min.js"></script><script src="modele.js"></script><script src="vol.js"></script><script src="pilote.js"></script><script src="cerveau.js"></script><script src="meteo.js"></script><script src="vie.js"></script><script src="ecole.js"></script><script src="ailes.js"></script><script src="monde.js"></script><script src="app.js"></script></body></html>
